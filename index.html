@@ -1,0 +1,3817 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>旅する日本語・47都道府県口語手帖</title>
+  <meta name="description" content="以日本旅人手帳與當季絕景陪伴每日五詞、盲聽口語對話、打字接球 AI 批改與跨週艾賓浩斯記憶曲線，走遍日本 47 都道府縣。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23FDFBF7' stroke='%23C43E31' stroke-width='4.5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='32' font-family='serif' font-weight='700' fill='%23C43E31'%3E%E6%97%85%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --washi: rgba(253, 251, 247, 0.88);
+      --washi-strong: rgba(253, 251, 247, 0.95);
+      --washi-solid: #FDFBF7;
+      --paper-warm: #F5EFE4;
+      --paper-border: rgba(206, 193, 173, 0.72);
+      --forest: #2D5A45;
+      --forest-deep: #1E4232;
+      --forest-soft: rgba(45, 90, 69, 0.11);
+      --forest-ring: rgba(45, 90, 69, 0.28);
+      --amber: #C47A22;
+      --amber-bright: #E29B3C;
+      --amber-soft: rgba(214, 142, 46, 0.15);
+      --vermilion: #C43E31;
+      --vermilion-deep: #A12D22;
+      --vermilion-soft: rgba(196, 62, 49, 0.11);
+      --ink: #2A2520;
+      --ink-muted: #5F564D;
+      --ink-light: #8A7F73;
+      --shadow-card: 0 14px 38px rgba(26, 22, 16, 0.15), 0 2px 8px rgba(26, 22, 16, 0.06);
+      --shadow-soft: 0 6px 20px rgba(26, 22, 16, 0.10);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+      --font-sans: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      --font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Songti TC', serif;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: #23332b;
+      line-height: 1.7;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-screen seasonal scenery backdrop */
+    .scenery-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1b3127 0%, #3a4f39 45%, #8c6230 100%);
+      transition: background 0.7s var(--ease-smooth);
+    }
+
+    .scenery-layer {
+      position: absolute;
+      inset: -12px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transform: scale(1.02);
+      transition: opacity 0.8s var(--ease-smooth), transform 1.1s var(--ease-smooth);
+      will-change: opacity, transform;
+    }
+
+    .scenery-layer.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .scenery-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        180deg,
+        rgba(24, 21, 17, 0.24) 0%,
+        rgba(24, 21, 17, 0.14) 38%,
+        rgba(24, 21, 17, 0.34) 100%
+      );
+      transition: opacity 0.55s var(--ease-smooth);
+      pointer-events: none;
+    }
+
+    body.scenic-mode .scenery-scrim {
+      opacity: 0.12;
+    }
+
+    /* Scenic Mode Overlay */
+    .scenic-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 28px clamp(18px, 4vw, 48px) calc(28px + env(safe-area-inset-bottom, 0px));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s var(--ease-smooth);
+      cursor: pointer;
+    }
+
+    body.scenic-mode .scenic-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scenic-plaque {
+      max-width: 520px;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: rgba(253, 251, 247, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 16px 40px rgba(18, 15, 11, 0.28);
+      transform: translateY(14px);
+      transition: transform 0.55s var(--ease-smooth);
+    }
+
+    body.scenic-mode .scenic-plaque {
+      transform: translateY(0);
+    }
+
+    .scenic-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--forest);
+      margin-bottom: 4px;
+    }
+
+    .scenic-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.2rem, 2.8vw, 1.55rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .scenic-sub {
+      margin: 4px 0 10px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .scenic-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--forest-deep);
+      background: var(--forest-soft);
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-weight: 500;
+    }
+
+    /* Main app shell fades smoothly in scenic mode */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.45s var(--ease-smooth), transform 0.45s var(--ease-smooth);
+    }
+
+    body.scenic-mode .app-shell {
+      opacity: 0;
+      transform: translateY(14px) scale(0.992);
+      pointer-events: none;
+    }
+
+    /* Sticky Top Navigation */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(253, 251, 247, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--paper-border);
+      box-shadow: 0 4px 18px rgba(24, 20, 15, 0.08);
+    }
+
+    .top-bar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .site-brand {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(0.96rem, 2.5vw, 1.24rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+    }
+
+    .journey-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--forest);
+      background: var(--forest-soft);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--paper-border);
+      background: var(--washi-solid);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-smooth);
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      border-color: var(--forest);
+      color: var(--forest-deep);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(45, 90, 69, 0.12);
+    }
+
+    .action-btn:active {
+      transform: translateY(0);
+    }
+
+    .action-btn.primary-soft {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #FDFBF7;
+    }
+
+    .action-btn.primary-soft:hover {
+      background: var(--forest-deep);
+      color: #FDFBF7;
+    }
+
+    .due-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: var(--vermilion);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(196, 62, 49, 0.35);
+    }
+
+    .due-badge.zero {
+      background: var(--forest-soft);
+      color: var(--forest);
+      box-shadow: none;
+    }
+
+    /* Day 1 ~ Day 7 Horizontal Capsule Bar */
+    .day-nav-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .day-capsules {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .day-capsules::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(196, 182, 161, 0.7);
+      background: rgba(255, 253, 249, 0.75);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.22s var(--ease-smooth);
+    }
+
+    .day-pill:hover {
+      background: var(--washi-solid);
+      border-color: var(--forest);
+      color: var(--ink);
+    }
+
+    .day-pill.active {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #FDFBF7;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(45, 90, 69, 0.26);
+    }
+
+    .day-pill .day-num {
+      font-size: 0.72rem;
+      opacity: 0.82;
+      font-weight: 600;
+    }
+
+    .day-pill .stamp-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--vermilion);
+      color: #fff;
+      font-family: var(--font-serif);
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      transform: rotate(-8deg);
+    }
+
+    .day-pill.active .stamp-dot {
+      background: #E25B4D;
+    }
+
+    /* Main Content Container */
+    .notebook-container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
+    /* Washi Frosted Glass Card */
+    .washi-card {
+      background: var(--washi);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--paper-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: clamp(18px, 3vw, 28px);
+      transition: transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+    }
+
+    /* Hero Location Card */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      padding-top: clamp(20px, 3.2vw, 30px);
+    }
+
+    .hero-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .prefecture-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 12px;
+      background: var(--forest-soft);
+      color: var(--forest-deep);
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.45;
+      letter-spacing: 0.04em;
+    }
+
+    .season-tag {
+      font-size: 0.78rem;
+      color: var(--ink-light);
+      letter-spacing: 0.06em;
+      font-weight: 500;
+    }
+
+    .hero-spot-title {
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.38rem, 3.8vw, 1.92rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.32;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-spot-jp {
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      color: var(--amber);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-summary {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      line-height: 1.75;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(173, 158, 138, 0.55);
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--forest);
+      color: #FDFBF7;
+      font-family: var(--font-serif);
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.06rem, 2.6vw, 1.24rem);
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+    }
+
+    .section-sub {
+      font-size: 0.78rem;
+      color: var(--ink-light);
+      margin: 0;
+    }
+
+    /* Audio & Listening Controls */
+    .dialogue-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(244, 238, 227, 0.78);
+      border: 1px solid rgba(206, 193, 173, 0.6);
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn-play-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--forest);
+      color: #FDFBF7;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-smooth);
+    }
+
+    .btn-play-all:hover {
+      background: var(--forest-deep);
+    }
+
+    .btn-play-all.playing {
+      background: var(--vermilion);
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: rgba(255, 253, 249, 0.9);
+      border: 1px solid var(--paper-border);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .speed-btn.active {
+      background: var(--forest);
+      color: #FDFBF7;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--paper-border);
+      background: var(--washi-solid);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .toggle-chip:hover {
+      border-color: var(--forest);
+      color: var(--ink);
+    }
+
+    .toggle-chip.active {
+      background: var(--forest-soft);
+      border-color: var(--forest);
+      color: var(--forest-deep);
+    }
+
+    .toggle-chip.amber-active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #8A510E;
+    }
+
+    /* Dialogue Bubbles */
+    .dialogue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dialogue-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 254, 251, 0.85);
+      border: 1px solid rgba(214, 203, 185, 0.65);
+      transition: all 0.22s var(--ease-smooth);
+    }
+
+    .dialogue-item.speaker-b {
+      background: rgba(242, 247, 243, 0.78);
+      border-color: rgba(45, 90, 69, 0.22);
+    }
+
+    .dialogue-item.speaking {
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px var(--forest-soft);
+      background: #FFFEFB;
+    }
+
+    .line-play-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--paper-border);
+      background: var(--washi-solid);
+      color: var(--forest);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.18s ease;
+    }
+
+    .line-play-btn:hover {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #fff;
+    }
+
+    .dialogue-item.speaking .line-play-btn {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #fff;
+      animation: pulse-ring 1.3s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(45, 90, 69, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(45, 90, 69, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(45, 90, 69, 0); }
+    }
+
+    .line-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .line-speaker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+    }
+
+    .speaker-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--forest-deep);
+      letter-spacing: 0.04em;
+    }
+
+    .speaker-role {
+      font-size: 0.72rem;
+      color: var(--ink-light);
+    }
+
+    .line-jp {
+      font-size: clamp(0.98rem, 2.3vw, 1.07rem);
+      line-height: 2.05;
+      color: var(--ink);
+      word-break: break-word;
+      transition: filter 0.3s ease;
+    }
+
+    .dialogue-list.blind-mode .line-jp:not(.peeked) {
+      filter: blur(6.5px);
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .dialogue-list.blind-mode .line-jp:not(.peeked):hover {
+      filter: blur(5px);
+    }
+
+    .blind-tip {
+      display: none;
+      font-size: 0.78rem;
+      color: #8A510E;
+      background: var(--amber-soft);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .blind-tip.show {
+      display: flex;
+    }
+
+    .line-zh {
+      margin-top: 4px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      transition: opacity 0.2s ease;
+    }
+
+    .dialogue-list.hide-zh .line-zh {
+      display: none;
+    }
+
+    /* Ruby furigana styling */
+    ruby {
+      ruby-position: over;
+    }
+
+    rt {
+      font-size: 0.58em;
+      color: var(--ink-light);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    body.hide-furigana rt {
+      display: none;
+    }
+
+    /* Auto-highlighted 5 vocab words inside dialogue */
+    .vocab-hl {
+      display: inline;
+      padding: 1px 3px 2px;
+      margin: 0 1px;
+      border: none;
+      background: rgba(226, 155, 60, 0.17);
+      border-bottom: 2.5px solid var(--amber);
+      border-radius: 4px 4px 2px 2px;
+      color: inherit;
+      font: inherit;
+      line-height: inherit;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .vocab-hl:hover, .vocab-hl:focus-visible {
+      background: rgba(226, 155, 60, 0.34);
+      border-bottom-color: #9E5E10;
+      outline: none;
+    }
+
+    /* Section 2: Daily 5 Vocab Cards */
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 13px;
+    }
+
+    .vocab-card {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 254, 251, 0.9);
+      border: 1px solid rgba(212, 200, 181, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .vocab-card:hover {
+      border-color: rgba(196, 122, 34, 0.55);
+      box-shadow: 0 6px 18px rgba(32, 25, 16, 0.07);
+    }
+
+    .vocab-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vocab-head-left {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .vocab-word {
+      font-family: var(--font-serif);
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .vocab-reading {
+      font-size: 0.85rem;
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .vocab-pos {
+      font-size: 0.71rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--paper-warm);
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .vocab-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .mini-audio-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--paper-border);
+      background: var(--washi-solid);
+      color: var(--forest);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.18s ease;
+    }
+
+    .mini-audio-btn:hover {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #fff;
+    }
+
+    .srs-enroll-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--paper-border);
+      background: var(--washi-solid);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .srs-enroll-btn:hover {
+      border-color: var(--forest);
+      color: var(--forest-deep);
+    }
+
+    .srs-enroll-btn.enrolled {
+      background: var(--forest-soft);
+      border-color: rgba(45, 90, 69, 0.35);
+      color: var(--forest-deep);
+    }
+
+    .vocab-meaning {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .vocab-nuance {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .vocab-example {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 239, 228, 0.72);
+      border-left: 3px solid var(--amber-bright);
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .vocab-example:hover {
+      background: rgba(245, 239, 228, 0.98);
+    }
+
+    .vocab-example-icon {
+      font-size: 0.86rem;
+      color: var(--amber);
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .vocab-example-jp {
+      font-size: 0.93rem;
+      line-height: 1.9;
+      color: var(--ink);
+    }
+
+    .vocab-example-zh {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Section 3: Typing Catchball + AI Grammar Coach */
+    .key-status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--paper-border);
+      background: var(--washi-solid);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .key-status-btn:hover {
+      border-color: var(--amber);
+      color: var(--ink);
+    }
+
+    .key-status-btn.configured {
+      background: var(--forest-soft);
+      border-color: rgba(45, 90, 69, 0.35);
+      color: var(--forest-deep);
+    }
+
+    .catchball-scene {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+    }
+
+    .partner-prompt-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(245, 239, 228, 0.88);
+      border: 1px solid rgba(206, 193, 173, 0.75);
+      margin-bottom: 14px;
+    }
+
+    .catchball-hint {
+      font-size: 0.81rem;
+      color: var(--forest-deep);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-chips-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 7px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .insert-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(196, 122, 34, 0.42);
+      background: rgba(255, 250, 240, 0.92);
+      color: #87500E;
+      font-family: var(--font-sans);
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .insert-chip:hover {
+      background: var(--amber-soft);
+      transform: translateY(-1px);
+    }
+
+    .insert-chip.used {
+      background: var(--forest-soft);
+      border-color: var(--forest);
+      color: var(--forest-deep);
+    }
+
+    .reply-textarea {
+      width: 100%;
+      min-height: 104px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--paper-border);
+      background: rgba(255, 254, 251, 0.96);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      resize: vertical;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .reply-textarea:focus {
+      outline: none;
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px var(--forest-soft);
+    }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 11px;
+    }
+
+    .char-meta {
+      font-size: 0.78rem;
+      color: var(--ink-light);
+    }
+
+    .composer-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ai-submit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: linear-gradient(135deg, var(--forest) 0%, #244C39 100%);
+      color: #FDFBF7;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(45, 90, 69, 0.25);
+      transition: all 0.2s var(--ease-smooth);
+    }
+
+    .btn-ai-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(45, 90, 69, 0.32);
+    }
+
+    .btn-ai-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--paper-border);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--paper-warm);
+      color: var(--ink);
+    }
+
+    /* AI / Offline Feedback Panel */
+    .feedback-panel {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: #FFFEFA;
+      border: 1px solid rgba(196, 122, 34, 0.38);
+      box-shadow: var(--shadow-soft);
+      animation: fade-up 0.3s var(--ease-smooth);
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--paper-border);
+    }
+
+    .feedback-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .feedback-badge.online {
+      background: var(--forest-soft);
+      color: var(--forest-deep);
+    }
+
+    .feedback-badge.offline {
+      background: var(--amber-soft);
+      color: #8A510E;
+    }
+
+    .star-rating {
+      font-size: 1.08rem;
+      color: var(--amber);
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+
+    .feedback-block {
+      margin-bottom: 13px;
+    }
+
+    .feedback-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .feedback-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--forest);
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .feedback-text {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink);
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    .native-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(242, 247, 243, 0.85);
+      border: 1px solid rgba(45, 90, 69, 0.2);
+    }
+
+    .partner-reply-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(252, 245, 234, 0.9);
+      border: 1px solid rgba(214, 142, 46, 0.35);
+    }
+
+    .vocab-check-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .vocab-check-pill {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+    }
+
+    .vocab-check-pill.hit {
+      background: var(--forest-soft);
+      color: var(--forest-deep);
+    }
+
+    .vocab-check-pill.miss {
+      background: var(--paper-warm);
+      color: var(--ink-light);
+    }
+
+    .offline-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--paper-border);
+    }
+
+    /* Section 4: Bottom Vermilion Hanko Check-in Stamp */
+    .stamp-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      padding: clamp(22px, 3.6vw, 32px);
+    }
+
+    .stamp-caption {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .stamp-sub {
+      margin: -6px 0 0;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .hanko-btn {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 2.5px dashed rgba(196, 62, 49, 0.45);
+      background: rgba(255, 252, 248, 0.7);
+      color: rgba(196, 62, 49, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.25s var(--ease-smooth);
+    }
+
+    .hanko-btn:hover {
+      border-color: var(--vermilion);
+      background: var(--vermilion-soft);
+      color: var(--vermilion);
+      transform: scale(1.03);
+    }
+
+    .hanko-btn.stamped {
+      border: 4px solid var(--vermilion);
+      background: radial-gradient(circle at 30% 30%, rgba(196, 62, 49, 0.10), rgba(196, 62, 49, 0.04));
+      color: var(--vermilion);
+      transform: rotate(-8deg);
+      box-shadow: inset 0 0 0 3px rgba(253, 251, 247, 0.85), inset 0 0 0 5px rgba(196, 62, 49, 0.72), 0 6px 18px rgba(196, 62, 49, 0.16);
+    }
+
+    .hanko-btn.just-stamped {
+      animation: hanko-press 0.42s var(--ease-smooth);
+    }
+
+    @keyframes hanko-press {
+      0% { transform: scale(1.42) rotate(-18deg); opacity: 0.45; }
+      60% { transform: scale(0.94) rotate(-6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+
+    .hanko-kanji {
+      font-family: var(--font-serif);
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .hanko-date {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    .hanko-label-unstamped {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .hanko-sub-unstamped {
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .week-progress-note {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      background: var(--paper-warm);
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Footer */
+    .notebook-footer {
+      text-align: center;
+      padding: 4px 16px 12px;
+      font-size: 0.76rem;
+      color: rgba(253, 251, 247, 0.88);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Vocab Click Popover */
+    .vocab-popover-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(24, 20, 15, 0.18);
+      display: none;
+    }
+
+    .vocab-popover-backdrop.open {
+      display: block;
+    }
+
+    .vocab-popover {
+      position: fixed;
+      z-index: 75;
+      width: min(360px, calc(100vw - 24px));
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--washi-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(196, 122, 34, 0.45);
+      box-shadow: 0 20px 48px rgba(24, 19, 13, 0.24);
+      display: none;
+      animation: fade-up 0.2s var(--ease-smooth);
+    }
+
+    .vocab-popover.open {
+      display: block;
+    }
+
+    .popover-close {
+      border: none;
+      background: transparent;
+      color: var(--ink-light);
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .popover-close:hover {
+      background: var(--paper-warm);
+      color: var(--ink);
+    }
+
+    /* Modals (SRS Review & API Key) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(26, 22, 17, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: min(620px, 100%);
+      max-height: min(88dvh, 780px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      background: var(--washi-solid);
+      border: 1px solid var(--paper-border);
+      box-shadow: 0 24px 64px rgba(18, 15, 11, 0.34);
+      overflow: hidden;
+      animation: fade-up 0.25s var(--ease-smooth);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 20px;
+      background: var(--paper-warm);
+      border-bottom: 1px solid var(--paper-border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.14rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      background: rgba(245, 239, 228, 0.72);
+      border-top: 1px solid var(--paper-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* SRS Specific Styles */
+    .srs-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .srs-stat {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--paper-warm);
+      text-align: center;
+    }
+
+    .srs-stat-val {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--forest-deep);
+      line-height: 1.2;
+    }
+
+    .srs-stat-val.due {
+      color: var(--vermilion);
+    }
+
+    .srs-stat-lbl {
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .srs-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .srs-tab {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--paper-border);
+      background: var(--washi-solid);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .srs-tab.active {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #FDFBF7;
+    }
+
+    .flashcard {
+      padding: 22px 20px;
+      border-radius: 18px;
+      background: #FFFEFB;
+      border: 1.5px solid rgba(196, 182, 161, 0.8);
+      box-shadow: 0 8px 24px rgba(26, 22, 16, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .flashcard-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--ink-light);
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--forest-soft);
+      color: var(--forest-deep);
+      font-weight: 700;
+      font-size: 0.73rem;
+    }
+
+    .flashcard-word {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 4.5vw, 2rem);
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      margin: 4px 0 0;
+    }
+
+    .flashcard-cloze {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--paper-warm);
+      font-size: 0.97rem;
+      line-height: 1.9;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .cloze-blank {
+      display: inline-block;
+      padding: 0 10px;
+      margin: 0 2px;
+      border-bottom: 2px solid var(--amber);
+      background: rgba(226, 155, 60, 0.18);
+      border-radius: 4px;
+      color: #8A510E;
+      font-weight: 700;
+    }
+
+    .flashcard-answer {
+      padding-top: 14px;
+      border-top: 1px dashed var(--paper-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fade-up 0.22s var(--ease-smooth);
+    }
+
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .rate-btn {
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .rate-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .rate-btn strong {
+      font-size: 0.85rem;
+    }
+
+    .rate-btn span {
+      font-size: 0.7rem;
+      opacity: 0.86;
+    }
+
+    .rate-btn.again {
+      background: var(--vermilion-soft);
+      border-color: rgba(196, 62, 49, 0.35);
+      color: var(--vermilion-deep);
+    }
+
+    .rate-btn.hard {
+      background: var(--amber-soft);
+      border-color: rgba(196, 122, 34, 0.4);
+      color: #854E0C;
+    }
+
+    .rate-btn.good {
+      background: var(--forest-soft);
+      border-color: rgba(45, 90, 69, 0.4);
+      color: var(--forest-deep);
+    }
+
+    .wordbank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wordbank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: #FFFEFB;
+      border: 1px solid rgba(212, 200, 181, 0.7);
+    }
+
+    .wordbank-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wordbank-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .wordbank-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .due-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .due-tag.now {
+      background: var(--vermilion-soft);
+      color: var(--vermilion-deep);
+    }
+
+    .due-tag.later {
+      background: var(--forest-soft);
+      color: var(--forest-deep);
+    }
+
+    .sim-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px dashed rgba(138, 127, 115, 0.55);
+      background: transparent;
+      color: var(--ink-light);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sim-btn:hover {
+      border-color: var(--amber);
+      color: #8A510E;
+      background: var(--amber-soft);
+    }
+
+    /* API Key Input */
+    .api-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--paper-border);
+      background: #fff;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+    }
+
+    .api-input:focus {
+      outline: none;
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px var(--forest-soft);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(18px);
+      z-index: 120;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 48, 41, 0.94);
+      color: #FDFBF7;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s var(--ease-smooth);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Loading & Error States */
+    .loading-card {
+      text-align: center;
+      padding: 48px 24px;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--forest-soft);
+      border-top-color: var(--forest);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive Tweaks */
+    @media (max-width: 600px) {
+      .top-bar-inner {
+        padding: 10px 12px 8px;
+        gap: 8px;
+      }
+      .site-brand {
+        font-size: 0.98rem;
+      }
+      .action-btn {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+      }
+      .notebook-container {
+        padding: 14px 12px 54px;
+        gap: 15px;
+      }
+      .dialogue-toolbar {
+        padding: 10px;
+      }
+      .dialogue-item {
+        padding: 11px 12px;
+        gap: 9px;
+      }
+      .rating-grid {
+        grid-template-columns: 1fr;
+      }
+      .modal-body {
+        padding: 14px;
+      }
+      .modal-footer {
+        padding: 10px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-screen Japanese Seasonal Scenery -->
+  <div class="scenery-stage" id="scenery-stage" aria-hidden="true">
+    <div class="scenery-layer" id="scenery-a"></div>
+    <div class="scenery-layer" id="scenery-b"></div>
+  </div>
+  <div class="scenery-scrim" aria-hidden="true"></div>
+
+  <!-- Scenic Mode Overlay (click anywhere to restore) -->
+  <div class="scenic-overlay" id="scenic-overlay" role="button" tabindex="0" aria-label="點擊螢幕任意處返回手帖">
+    <div class="scenic-plaque" id="scenic-plaque">
+      <div class="scenic-kicker" id="scenic-kicker">Day 1 ・ 宮城県 仙台市</div>
+      <h2 class="scenic-title" id="scenic-title">定禪寺通・冬季光之樂章</h2>
+      <p class="scenic-sub" id="scenic-sub"></p>
+      <span class="scenic-hint">✨ 點擊螢幕任意處返回手帖</span>
+    </div>
+  </div>
+
+  <!-- Main Notebook Application -->
+  <div class="app-shell" id="app-shell">
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="brand-row">
+          <div class="brand-title-group">
+            <h1 class="site-brand">旅する日本語・47都道府県口語手帖</h1>
+            <span class="journey-pill" id="journey-pill">12月・師走</span>
+          </div>
+          <div class="top-actions">
+            <button type="button" class="action-btn" id="btn-open-srs" aria-label="開啟記憶曲線複習">
+              <span>🧠 記憶曲線複習</span>
+              <span class="due-badge zero" id="srs-due-badge">0</span>
+            </button>
+            <button type="button" class="action-btn primary-soft" id="btn-scenic-mode" aria-label="進入賞景模式">
+              <span>🏔️ 賞景模式</span>
+            </button>
+          </div>
+        </div>
+        <nav class="day-nav-wrap" aria-label="本週 7 天都道府縣切換">
+          <div class="day-capsules" id="day-capsules"></div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="notebook-container" id="notebook-main">
+      <section class="washi-card loading-card" id="loading-view">
+        <div class="spinner"></div>
+        <p style="margin:0;color:var(--ink-muted);">正在翻開本週旅人手帖…</p>
+      </section>
+    </main>
+
+    <footer class="notebook-footer" id="notebook-footer">
+      旅する日本語・47都道府県口語手帖 ｜ 每日五詞・無負擔口語習慣
+    </footer>
+  </div>
+
+  <!-- Vocab Popover (for dialogue highlighted words) -->
+  <div class="vocab-popover-backdrop" id="vocab-popover-backdrop"></div>
+  <div class="vocab-popover" id="vocab-popover" role="dialog" aria-modal="false" aria-label="詞彙詳解"></div>
+
+  <!-- SRS Spaced Repetition Modal -->
+  <div class="modal-backdrop" id="srs-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="srs-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="srs-modal-title">🧠 跨週艾賓浩斯記憶曲線複習</h2>
+        <button type="button" class="popover-close" id="btn-close-srs" aria-label="關閉複習視窗">✕</button>
+      </div>
+      <div class="modal-body" id="srs-modal-body"></div>
+      <div class="modal-footer">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn-ghost" id="btn-export-json">📤 匯出紀錄 JSON</button>
+          <button type="button" class="btn-ghost" id="btn-import-json">📥 匯入紀錄 JSON</button>
+          <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" />
+        </div>
+        <div style="display:flex;gap:7px;align-items:center;">
+          <span id="sim-offset-label" style="font-size:0.72rem;color:var(--amber);font-weight:700;display:none;"></span>
+          <button type="button" class="sim-btn" id="btn-sim-next-day" title="將記憶曲線日期往後推進一天以測試到期複習">⏱ +1天模擬測試</button>
+          <button type="button" class="sim-btn" id="btn-sim-reset" style="display:none;" title="恢復為今天真實日期">重置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini API Key Modal -->
+  <div class="modal-backdrop" id="apikey-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="apikey-modal-title">
+    <div class="modal-dialog" style="max-width:480px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="apikey-modal-title">🔑 設定 Gemini API Key</h2>
+        <button type="button" class="popover-close" id="btn-close-apikey" aria-label="關閉設定視窗">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <p style="margin:0;font-size:0.88rem;color:var(--ink-muted);line-height:1.7;">
+          本網頁為純前端靜態頁面，您輸入的 Gemini API Key <strong>只會儲存在您目前瀏覽器的 localStorage</strong>，絕不會上傳至任何第三方伺服器。設定後即可於批改室即時呼叫 <code>gemini-2.5-flash</code> 批改口語自然度並陪您接話。
+        </p>
+        <div>
+          <label for="gemini-key-input" style="display:block;font-size:0.8rem;font-weight:700;color:var(--forest-deep);margin-bottom:5px;">
+            Google AI Studio Gemini API Key
+          </label>
+          <input type="password" id="gemini-key-input" class="api-input" placeholder="AIzaSy..." autocomplete="off" spellcheck="false" />
+        </div>
+        <p style="margin:0;font-size:0.78rem;color:var(--ink-light);">
+          還沒有 Key？可免費前往 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--forest);font-weight:600;">Google AI Studio</a> 取得；若暫不設定，批改室也會自動提供離線道地參考回覆與一鍵複製提問文字。
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="btn-clear-apikey" style="color:var(--vermilion-deep);">清除已存 Key</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-ghost" id="btn-cancel-apikey">取消</button>
+          <button type="button" class="action-btn primary-soft" id="btn-save-apikey">儲存至本機瀏覽器</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // Constants & Storage Keys
+      // ============================================================
+      const STORAGE_KEYS = {
+        SRS: 'jp_daily_srs_v1',
+        STAMPS: 'jp_daily_stamps_v1',
+        API_KEY: 'jp_daily_gemini_key_v1',
+        PREFS: 'jp_daily_prefs_v1',
+        DRAFTS: 'jp_daily_drafts_v1'
+      };
+
+      // Ebbinghaus 5-stage review intervals (days): 1 -> 3 -> 7 -> 14 -> 30
+      const SRS_INTERVALS = [1, 3, 7, 14, 30];
+      const STAGE_LABELS = [
+        '新收錄・待初測',
+        '階段 1（1天）',
+        '階段 2（3天）',
+        '階段 3（7天）',
+        '階段 4（14天）',
+        '階段 5（30天）',
+        '殿堂熟記（30天維持）'
+      ];
+
+      // ============================================================
+      // Application State
+      // ============================================================
+      const state = {
+        data: null,
+        visited: null,
+        currentDay: 1,
+        activeBgSlot: 'a',
+        speechRate: 1.0,
+        blindMode: false,
+        showFurigana: true,
+        showZh: true,
+        isPlayingAll: false,
+        speakingLineIndex: -1,
+        jaVoice: null,
+        srs: loadJSON(STORAGE_KEYS.SRS, { version: 1, dayOffset: 0, cards: {} }),
+        stamps: loadJSON(STORAGE_KEYS.STAMPS, {}),
+        drafts: loadJSON(STORAGE_KEYS.DRAFTS, {}),
+        prefs: loadJSON(STORAGE_KEYS.PREFS, { lastDay: 1, showFurigana: true, showZh: true, speechRate: 1.0 }),
+        srsModal: {
+          tab: 'review', // 'review' | 'bank'
+          queue: [],
+          flipped: false
+        },
+        aiLoading: false,
+        feedbackByDay: {}
+      };
+
+      // Restore preferences
+      state.currentDay = state.prefs.lastDay || 1;
+      state.showFurigana = state.prefs.showFurigana !== false;
+      state.showZh = state.prefs.showZh !== false;
+      state.speechRate = state.prefs.speechRate || 1.0;
+
+      // Ensure SRS schema integrity
+      if (!state.srs || typeof state.srs !== 'object') {
+        state.srs = { version: 1, dayOffset: 0, cards: {} };
+      }
+      if (!state.srs.cards || typeof state.srs.cards !== 'object') {
+        state.srs.cards = {};
+      }
+      if (typeof state.srs.dayOffset !== 'number') {
+        state.srs.dayOffset = 0;
+      }
+
+      // ============================================================
+      // Helpers
+      // ============================================================
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          console.warn('localStorage write failed:', err);
+        }
+      }
+
+      function getApiKey() {
+        try {
+          return (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+        } catch {
+          return '';
+        }
+      }
+
+      function setApiKey(val) {
+        try {
+          if (val && val.trim()) {
+            localStorage.setItem(STORAGE_KEYS.API_KEY, val.trim());
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.API_KEY);
+          }
+        } catch {}
+      }
+
+      function getLocalEpochDay() {
+        const now = new Date();
+        const localMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.floor(localMidnight.getTime() / 86400000);
+      }
+
+      function getEffectiveToday() {
+        return getLocalEpochDay() + (state.srs.dayOffset || 0);
+      }
+
+      function formatDateDot(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}.${m}.${d}`;
+      }
+
+      function escapeHTML(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // ============================================================
+      // Ruby Parser & Automatic Vocab Highlighter
+      // Supports both `漢字[かな]` and `<ruby>漢字<rt>かな</rt></ruby>`
+      // ============================================================
+      function parseRubyUnits(text) {
+        if (!text) return [];
+        // Normalize <ruby>base<rt>rt</rt></ruby> into base[rt] first if present
+        const normalized = String(text).replace(/<ruby>([^<]+)<rt>([^<]+)<\/rt><\/ruby>/g, '$1[$2]');
+        const units = [];
+        const regex = /([一-龯々〆ヶ0-9０-９A-Za-z]+)\[([^\]]+)\]/g;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = regex.exec(normalized)) !== null) {
+          if (match.index > lastIndex) {
+            const plainChunk = normalized.slice(lastIndex, match.index);
+            for (const ch of plainChunk) {
+              units.push({ base: ch, rt: null });
+            }
+          }
+          units.push({ base: match[1], rt: match[2] });
+          lastIndex = regex.lastIndex;
+        }
+
+        if (lastIndex < normalized.length) {
+          const tail = normalized.slice(lastIndex);
+          for (const ch of tail) {
+            units.push({ base: ch, rt: null });
+          }
+        }
+        return units;
+      }
+
+      function renderRubyOnly(text) {
+        const units = parseRubyUnits(text);
+        return units
+          .map((u) => (u.rt ? `<ruby>${escapeHTML(u.base)}<rt>${escapeHTML(u.rt)}</rt></ruby>` : escapeHTML(u.base)))
+          .join('');
+      }
+
+      function renderRubyWithVocabHighlights(jpRuby, vocabList) {
+        const units = parseRubyUnits(jpRuby);
+        // Build base string and unit span map
+        let baseStr = '';
+        const unitRanges = [];
+        for (let i = 0; i < units.length; i++) {
+          const start = baseStr.length;
+          baseStr += units[i].base;
+          unitRanges.push({ start, end: baseStr.length, vocabWord: null });
+        }
+
+        // Collect all searchable forms sorted by longest first
+        const formEntries = [];
+        (vocabList || []).forEach((v) => {
+          const forms = Array.isArray(v.forms) && v.forms.length ? v.forms : [v.word];
+          forms.forEach((f) => {
+            if (f) formEntries.push({ form: f, word: v.word });
+          });
+        });
+        formEntries.sort((a, b) => b.form.length - a.form.length);
+
+        const occupied = new Array(baseStr.length).fill(false);
+
+        for (const entry of formEntries) {
+          let searchFrom = 0;
+          while (searchFrom < baseStr.length) {
+            const idx = baseStr.indexOf(entry.form, searchFrom);
+            if (idx === -1) break;
+            const end = idx + entry.form.length;
+            let conflict = false;
+            for (let k = idx; k < end; k++) {
+              if (occupied[k]) {
+                conflict = true;
+                break;
+              }
+            }
+            if (!conflict) {
+              for (let k = idx; k < end; k++) occupied[k] = true;
+              for (let u = 0; u < unitRanges.length; u++) {
+                if (unitRanges[u].end > idx && unitRanges[u].start < end) {
+                  unitRanges[u].vocabWord = entry.word;
+                }
+              }
+            }
+            searchFrom = end;
+          }
+        }
+
+        // Render grouped spans
+        let html = '';
+        let i = 0;
+        while (i < units.length) {
+          const vw = unitRanges[i].vocabWord;
+          if (!vw) {
+            const u = units[i];
+            html += u.rt ? `<ruby>${escapeHTML(u.base)}<rt>${escapeHTML(u.rt)}</rt></ruby>` : escapeHTML(u.base);
+            i++;
+          } else {
+            let inner = '';
+            while (i < units.length && unitRanges[i].vocabWord === vw) {
+              const u = units[i];
+              inner += u.rt ? `<ruby>${escapeHTML(u.base)}<rt>${escapeHTML(u.rt)}</rt></ruby>` : escapeHTML(u.base);
+              i++;
+            }
+            html += `<button type="button" class="vocab-hl" data-vocab-word="${escapeHTML(vw)}">${inner}</button>`;
+          }
+        }
+        return html;
+      }
+
+      function buildClozeSentenceHTML(card) {
+        const text = card.exampleJp || '';
+        const forms = Array.isArray(card.forms) && card.forms.length ? [...card.forms] : [card.word];
+        forms.sort((a, b) => b.length - a.length);
+        for (const f of forms) {
+          const idx = text.indexOf(f);
+          if (idx !== -1) {
+            const before = escapeHTML(text.slice(0, idx));
+            const after = escapeHTML(text.slice(idx + f.length));
+            return `${before}<span class="cloze-blank">（　　　）</span>${after}`;
+          }
+        }
+        return escapeHTML(text);
+      }
+
+      // ============================================================
+      // Web Speech API (ja-JP)
+      // ============================================================
+      function initSpeechVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const pickVoice = () => {
+          const voices = window.speechSynthesis.getVoices() || [];
+          const jaVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
+          if (!jaVoices.length) return;
+          // Prefer natural Japanese voices
+          const preferred = ['kyoko', 'google 日本語', 'otoya', 'o-ren', 'haruka', 'nanami', 'keita'];
+          for (const name of preferred) {
+            const found = jaVoices.find((v) => v.name.toLowerCase().includes(name));
+            if (found) {
+              state.jaVoice = found;
+              return;
+            }
+          }
+          state.jaVoice = jaVoices[0];
+        };
+        pickVoice();
+        window.speechSynthesis.onvoiceschanged = pickVoice;
+      }
+
+      function stopSpeech() {
+        state.isPlayingAll = false;
+        state.speakingLineIndex = -1;
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch {}
+        }
+        updateSpeakingUI();
+      }
+
+      function speakJa(text, { onStart, onEnd, rate } = {}) {
+        if (!('speechSynthesis' in window)) {
+          showToast('此瀏覽器不支援語音朗讀功能');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ja-JP';
+        utter.rate = rate || state.speechRate || 1.0;
+        if (state.jaVoice) utter.voice = state.jaVoice;
+        if (onStart) utter.onstart = onStart;
+        if (onEnd) utter.onend = onEnd;
+        utter.onerror = () => {
+          if (onEnd) onEnd();
+        };
+        window.speechSynthesis.speak(utter);
+      }
+
+      function playDialogueLine(idx) {
+        const dayObj = getCurrentDayObj();
+        if (!dayObj || !dayObj.dialogue[idx]) return;
+        if (state.speakingLineIndex === idx && !state.isPlayingAll) {
+          stopSpeech();
+          return;
+        }
+        state.isPlayingAll = false;
+        state.speakingLineIndex = idx;
+        updateSpeakingUI();
+        speakJa(dayObj.dialogue[idx].jp, {
+          onEnd: () => {
+            if (!state.isPlayingAll && state.speakingLineIndex === idx) {
+              state.speakingLineIndex = -1;
+              updateSpeakingUI();
+            }
+          }
+        });
+      }
+
+      function togglePlayAllDialogue() {
+        if (state.isPlayingAll) {
+          stopSpeech();
+          return;
+        }
+        const dayObj = getCurrentDayObj();
+        if (!dayObj || !dayObj.dialogue.length) return;
+        state.isPlayingAll = true;
+        playSequential(dayObj, 0);
+      }
+
+      function playSequential(dayObj, idx) {
+        if (!state.isPlayingAll || idx >= dayObj.dialogue.length) {
+          stopSpeech();
+          return;
+        }
+        state.speakingLineIndex = idx;
+        updateSpeakingUI();
+        speakJa(dayObj.dialogue[idx].jp, {
+          onEnd: () => {
+            if (!state.isPlayingAll) return;
+            setTimeout(() => {
+              if (state.isPlayingAll) playSequential(dayObj, idx + 1);
+            }, 340);
+          }
+        });
+      }
+
+      function updateSpeakingUI() {
+        const playAllBtn = document.getElementById('btn-play-all');
+        if (playAllBtn) {
+          playAllBtn.classList.toggle('playing', state.isPlayingAll);
+          playAllBtn.innerHTML = state.isPlayingAll ? '<span>⏹ 停止連播</span>' : '<span>▶ 全文連播</span>';
+        }
+        document.querySelectorAll('.dialogue-item').forEach((el) => {
+          const i = Number(el.dataset.lineIndex);
+          el.classList.toggle('speaking', i === state.speakingLineIndex);
+        });
+      }
+
+      // ============================================================
+      // Ebbinghaus Cross-Week SRS Engine (Never overwrites old words!)
+      // ============================================================
+      function mergeVocabIntoSRS(vocabObj, dayObj, { silent = true } = {}) {
+        if (!vocabObj || !vocabObj.word) return false;
+        const key = vocabObj.word;
+        const existing = state.srs.cards[key];
+        const today = getEffectiveToday();
+
+        if (!existing) {
+          state.srs.cards[key] = {
+            word: vocabObj.word,
+            reading: vocabObj.reading || '',
+            forms: Array.isArray(vocabObj.forms) && vocabObj.forms.length ? vocabObj.forms : [vocabObj.word],
+            pos: vocabObj.pos || '',
+            meaning: vocabObj.meaning || '',
+            nuance: vocabObj.nuance || '',
+            exampleJp: vocabObj.exampleJp || '',
+            exampleJpRuby: vocabObj.exampleJpRuby || vocabObj.exampleJp || '',
+            exampleZh: vocabObj.exampleZh || '',
+            prefecture: dayObj ? `${dayObj.prefecture}・${dayObj.city}` : '',
+            dayLabel: dayObj ? `Day ${dayObj.day}` : '',
+            weekId: state.data ? state.data.weekId : '',
+            stage: 0,
+            nextReviewEpochDay: today,
+            reviewCount: 0,
+            addedEpochDay: today,
+            lastReviewedAt: null
+          };
+          saveJSON(STORAGE_KEYS.SRS, state.srs);
+          updateSRSBadge();
+          if (!silent) showToast(`已收錄「${key}」至記憶曲線`);
+          return true;
+        }
+        // Existing word: NEVER overwrite stage, schedule, or review history!
+        return false;
+      }
+
+      function autoEnrollDayVocab(dayObj) {
+        if (!dayObj || !Array.isArray(dayObj.vocab)) return;
+        let added = 0;
+        dayObj.vocab.forEach((v) => {
+          if (mergeVocabIntoSRS(v, dayObj, { silent: true })) added++;
+        });
+        if (added > 0) {
+          saveJSON(STORAGE_KEYS.SRS, state.srs);
+        }
+        updateSRSBadge();
+      }
+
+      function getAllSRSCards() {
+        return Object.values(state.srs.cards || {});
+      }
+
+      function getDueSRSCards() {
+        const today = getEffectiveToday();
+        return getAllSRSCards()
+          .filter((c) => (c.nextReviewEpochDay ?? today) <= today)
+          .sort((a, b) => (a.stage - b.stage) || (a.nextReviewEpochDay - b.nextReviewEpochDay));
+      }
+
+      function updateSRSBadge() {
+        const dueCount = getDueSRSCards().length;
+        const badge = document.getElementById('srs-due-badge');
+        if (badge) {
+          badge.textContent = String(dueCount);
+          badge.classList.toggle('zero', dueCount === 0);
+        }
+      }
+
+      function rateSRSCard(wordKey, outcome) {
+        const card = state.srs.cards[wordKey];
+        if (!card) return;
+        const today = getEffectiveToday();
+        card.reviewCount = (card.reviewCount || 0) + 1;
+        card.lastReviewedAt = new Date().toISOString();
+
+        // Remove current head from queue
+        state.srsModal.queue.shift();
+
+        if (outcome === 'again') {
+          // Forgot -> reset to stage 0 and re-queue in this session
+          card.stage = 0;
+          card.nextReviewEpochDay = today;
+          state.srsModal.queue.push(wordKey);
+          showToast(`「${wordKey}」已重設為階段 0，稍後再次複習`);
+        } else if (outcome === 'hard') {
+          // Fuzzy -> keep current stage, schedule short interval
+          const keepInterval = card.stage <= 1 ? 1 : SRS_INTERVALS[Math.min(card.stage - 1, SRS_INTERVALS.length - 1)];
+          card.nextReviewEpochDay = today + keepInterval;
+          showToast(`「${wordKey}」維持目前階段，${keepInterval} 天後再複習`);
+        } else if (outcome === 'good') {
+          // Instant recall -> advance stage (1 -> 3 -> 7 -> 14 -> 30 days)
+          const intervalIdx = Math.min(card.stage, SRS_INTERVALS.length - 1);
+          const nextDays = SRS_INTERVALS[intervalIdx];
+          card.stage = Math.min(card.stage + 1, 6);
+          card.nextReviewEpochDay = today + nextDays;
+          showToast(`「${wordKey}」進階！下次複習：${nextDays} 天後`);
+        }
+
+        state.srsModal.flipped = false;
+        saveJSON(STORAGE_KEYS.SRS, state.srs);
+        updateSRSBadge();
+        renderSRSModalBody();
+        refreshCurrentVocabEnrollButtons();
+      }
+
+      function simulateNextDay() {
+        state.srs.dayOffset = (state.srs.dayOffset || 0) + 1;
+        saveJSON(STORAGE_KEYS.SRS, state.srs);
+        rebuildReviewQueue();
+        updateSRSBadge();
+        renderSRSModalBody();
+        refreshCurrentVocabEnrollButtons();
+        showToast(`⏱ 已模擬前進至 +${state.srs.dayOffset} 天，今日到期 ${getDueSRSCards().length} 詞`);
+      }
+
+      function resetSimulatedDays() {
+        state.srs.dayOffset = 0;
+        saveJSON(STORAGE_KEYS.SRS, state.srs);
+        rebuildReviewQueue();
+        updateSRSBadge();
+        renderSRSModalBody();
+        refreshCurrentVocabEnrollButtons();
+        showToast('已重置為今日真實日期');
+      }
+
+      function rebuildReviewQueue() {
+        state.srsModal.queue = getDueSRSCards().map((c) => c.word);
+        state.srsModal.flipped = false;
+      }
+
+      // ============================================================
+      // Backup Export / Import (Mac <-> iPhone sync)
+      // ============================================================
+      function exportBackupJSON() {
+        const payload = {
+          app: '旅する日本語・47都道府県口語手帖',
+          schemaVersion: 1,
+          exportedAt: new Date().toISOString(),
+          srs: state.srs,
+          stamps: state.stamps
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `jp-daily-backup-${formatDateDot().replace(/\./g, '-')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('已匯出學習紀錄 JSON 備份檔');
+      }
+
+      function importBackupJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            let mergedCards = 0;
+            let updatedCards = 0;
+            if (parsed.srs && parsed.srs.cards && typeof parsed.srs.cards === 'object') {
+              for (const [k, incoming] of Object.entries(parsed.srs.cards)) {
+                if (!incoming || !incoming.word) continue;
+                const local = state.srs.cards[k];
+                if (!local) {
+                  state.srs.cards[k] = incoming;
+                  mergedCards++;
+                } else if ((incoming.reviewCount || 0) > (local.reviewCount || 0)) {
+                  state.srs.cards[k] = incoming;
+                  updatedCards++;
+                }
+              }
+              saveJSON(STORAGE_KEYS.SRS, state.srs);
+            }
+            if (parsed.stamps && typeof parsed.stamps === 'object') {
+              state.stamps = { ...state.stamps, ...parsed.stamps };
+              saveJSON(STORAGE_KEYS.STAMPS, state.stamps);
+            }
+            rebuildReviewQueue();
+            updateSRSBadge();
+            renderDayCapsules();
+            renderSRSModalBody();
+            refreshCurrentVocabEnrollButtons();
+            renderStampSectionOnly();
+            showToast(`匯入完成：新增 ${mergedCards} 詞、更新 ${updatedCards} 詞`);
+          } catch {
+            showToast('JSON 格式有誤，請確認備份檔內容');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ============================================================
+      // Scenery Background Transition
+      // ============================================================
+      function updateScenery(dayObj) {
+        const stage = document.getElementById('scenery-stage');
+        const layerA = document.getElementById('scenery-a');
+        const layerB = document.getElementById('scenery-b');
+        const fallback = dayObj.fallbackGradient || 'linear-gradient(135deg, #1b3127 0%, #3a4f39 45%, #8c6230 100%)';
+        stage.style.background = fallback;
+
+        // Update Scenic Mode caption
+        document.getElementById('scenic-kicker').textContent = `Day ${dayObj.day} ・ ${dayObj.prefectureJp} ${dayObj.cityJp}`;
+        document.getElementById('scenic-title').textContent = dayObj.spotName;
+        document.getElementById('scenic-sub').textContent = `${dayObj.spotSubtitle || ''}（${dayObj.spotNameJp || ''}）`;
+
+        const nextSlot = state.activeBgSlot === 'a' ? 'b' : 'a';
+        const nextLayer = nextSlot === 'a' ? layerA : layerB;
+        const currLayer = nextSlot === 'a' ? layerB : layerA;
+
+        if (!dayObj.imageUrl) {
+          currLayer.classList.remove('visible');
+          nextLayer.classList.remove('visible');
+          return;
+        }
+
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => {
+          nextLayer.style.backgroundImage = `url("${dayObj.imageUrl}")`;
+          nextLayer.classList.add('visible');
+          currLayer.classList.remove('visible');
+          state.activeBgSlot = nextSlot;
+        };
+        img.onerror = () => {
+          // Graceful fallback to seasonal CSS gradient
+          currLayer.classList.remove('visible');
+          nextLayer.classList.remove('visible');
+        };
+        img.src = dayObj.imageUrl;
+      }
+
+      // ============================================================
+      // Check-in Stamp Key & Helper
+      // ============================================================
+      function getStampKey(dayObj) {
+        const weekId = state.data ? state.data.weekId : 'week1';
+        return `${weekId}_day_${dayObj.day}`;
+      }
+
+      function isDayStamped(dayObj) {
+        return Boolean(state.stamps[getStampKey(dayObj)]);
+      }
+
+      function getCurrentDayObj() {
+        if (!state.data || !Array.isArray(state.data.days)) return null;
+        return state.data.days.find((d) => d.day === state.currentDay) || state.data.days[0];
+      }
+
+      // ============================================================
+      // Render Top Day Capsules
+      // ============================================================
+      function renderDayCapsules() {
+        const wrap = document.getElementById('day-capsules');
+        if (!state.data || !wrap) return;
+        wrap.innerHTML = state.data.days
+          .map((d) => {
+            const active = d.day === state.currentDay;
+            const stamped = isDayStamped(d);
+            return `
+              <button type="button" class="day-pill ${active ? 'active' : ''}" data-day="${d.day}" aria-pressed="${active}">
+                <span class="day-num">Day ${d.day}</span>
+                <span>${escapeHTML(d.prefecture)}</span>
+                ${stamped ? '<span class="stamp-dot" title="已完成本日打卡">済</span>' : ''}
+              </button>
+            `;
+          })
+          .join('');
+
+        wrap.querySelectorAll('.day-pill').forEach((btn) => {
+          btn.addEventListener('click', () => selectDay(Number(btn.dataset.day)));
+        });
+      }
+
+      // ============================================================
+      // Render Main Daily Page (Hero + 4 Functional Sections)
+      // ============================================================
+      function renderDailyPage() {
+        const dayObj = getCurrentDayObj();
+        const main = document.getElementById('notebook-main');
+        if (!dayObj || !main) return;
+
+        document.body.classList.toggle('hide-furigana', !state.showFurigana);
+
+        const draftKey = getStampKey(dayObj);
+        const savedDraft = state.drafts[draftKey] || '';
+        const hasKey = Boolean(getApiKey());
+        const stampedInfo = state.stamps[getStampKey(dayObj)];
+        const weeklyStampedCount = state.data.days.filter((d) => isDayStamped(d)).length;
+
+        const dialogueHTML = dayObj.dialogue
+          .map((line, idx) => {
+            const isSecond = idx % 2 === 1;
+            const jpHTML = renderRubyWithVocabHighlights(line.jpRuby || line.jp, dayObj.vocab);
+            return `
+              <div class="dialogue-item ${isSecond ? 'speaker-b' : ''}" data-line-index="${idx}">
+                <button type="button" class="line-play-btn" data-play-line="${idx}" aria-label="播放第 ${idx + 1} 句日語">🔊</button>
+                <div class="line-body">
+                  <div class="line-speaker">
+                    <span class="speaker-name">${escapeHTML(line.speaker)}</span>
+                    <span class="speaker-role">${escapeHTML(line.role || '')}</span>
+                  </div>
+                  <div class="line-jp" data-peek-line="${idx}">${jpHTML}</div>
+                  <div class="line-zh">${escapeHTML(line.zh)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        const vocabHTML = dayObj.vocab
+          .map((v, idx) => {
+            const card = state.srs.cards[v.word];
+            const enrolled = Boolean(card);
+            const stageText = enrolled ? getShortSRSStatus(card) : '加入記憶曲線';
+            return `
+              <article class="vocab-card" data-vocab-card="${escapeHTML(v.word)}">
+                <div class="vocab-top">
+                  <div class="vocab-head-left">
+                    <span class="vocab-word">${escapeHTML(v.word)}</span>
+                    <span class="vocab-reading">${escapeHTML(v.reading)}</span>
+                    <span class="vocab-pos">${escapeHTML(v.pos || '口語')}</span>
+                  </div>
+                  <div class="vocab-actions">
+                    <button type="button" class="mini-audio-btn" data-speak-text="${escapeHTML(v.word)}" aria-label="發音 ${escapeHTML(v.word)}">🔊</button>
+                    <button type="button" class="srs-enroll-btn ${enrolled ? 'enrolled' : ''}" data-enroll-word="${escapeHTML(v.word)}">
+                      ${enrolled ? '✓ ' + escapeHTML(stageText) : '+ 加入記憶曲線'}
+                    </button>
+                  </div>
+                </div>
+                <div class="vocab-meaning">${escapeHTML(v.meaning)}</div>
+                ${v.nuance ? `<div class="vocab-nuance">${escapeHTML(v.nuance)}</div>` : ''}
+                <div class="vocab-example" role="button" tabindex="0" data-speak-text="${escapeHTML(v.exampleJp)}" aria-label="點此朗讀例句">
+                  <span class="vocab-example-icon">🔊</span>
+                  <div>
+                    <div class="vocab-example-jp">${renderRubyOnly(v.exampleJpRuby || v.exampleJp)}</div>
+                    <div class="vocab-example-zh">${escapeHTML(v.exampleZh)}</div>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        const quickChipsHTML = dayObj.vocab
+          .map((v) => {
+            const used = isVocabUsedInText(v, savedDraft);
+            return `
+              <button type="button" class="insert-chip ${used ? 'used' : ''}" data-insert-word="${escapeHTML(v.word)}">
+                <span>${used ? '✓' : '+'}</span>
+                <span>${escapeHTML(v.word)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        main.innerHTML = `
+          <!-- Hero Location Header -->
+          <section class="washi-card hero-card">
+            <div class="hero-meta-row">
+              <span class="prefecture-tag">📍 Day ${dayObj.day} ｜ ${escapeHTML(dayObj.prefectureCode || '')}・${escapeHTML(dayObj.prefectureJp)} ${escapeHTML(dayObj.cityJp)}</span>
+              <span class="season-tag">${escapeHTML(state.data.weekTitle || '')}</span>
+            </div>
+            <h2 class="hero-spot-title">${escapeHTML(dayObj.spotName)}</h2>
+            <p class="hero-spot-jp">${escapeHTML(dayObj.spotNameJp || '')}</p>
+            <p class="hero-summary">${escapeHTML(dayObj.sceneSummary || dayObj.spotSubtitle || '')}</p>
+          </section>
+
+          <!-- Section 1: Blind Listening + Colloquial Dialogue -->
+          <section class="washi-card" id="section-dialogue">
+            <div class="section-head">
+              <div class="section-title-wrap">
+                <span class="section-num">壱</span>
+                <div>
+                  <h3 class="section-title">盲聽＋平輩日常口語對話</h3>
+                  <p class="section-sub">點擊琥珀色底線詞彙即可即時查義並發音</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dialogue-toolbar">
+              <div class="tool-group">
+                <button type="button" class="btn-play-all" id="btn-play-all"><span>▶ 全文連播</span></button>
+                <div class="speed-group" role="group" aria-label="語音朗讀速度">
+                  ${[0.8, 1.0, 1.15]
+                    .map(
+                      (r) =>
+                        `<button type="button" class="speed-btn ${state.speechRate === r ? 'active' : ''}" data-rate="${r}">${r}x</button>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+              <div class="tool-group">
+                <button type="button" class="toggle-chip ${state.blindMode ? 'amber-active' : ''}" id="btn-toggle-blind" aria-pressed="${state.blindMode}">👁️ 盲聽遮罩</button>
+                <button type="button" class="toggle-chip ${state.showFurigana ? 'active' : ''}" id="btn-toggle-furigana" aria-pressed="${state.showFurigana}">あ 振假名</button>
+                <button type="button" class="toggle-chip ${state.showZh ? 'active' : ''}" id="btn-toggle-zh" aria-pressed="${state.showZh}">中 中文翻譯</button>
+              </div>
+            </div>
+
+            <div class="blind-tip ${state.blindMode ? 'show' : ''}" id="blind-tip">
+              <span>🎧 盲聽模式開啟中：先點左側 🔊 專心聽聲音；若想偷看單句，可直接點擊模糊文字切換顯示。</span>
+            </div>
+
+            <div class="dialogue-list ${state.blindMode ? 'blind-mode' : ''} ${state.showZh ? '' : 'hide-zh'}" id="dialogue-list">
+              ${dialogueHTML}
+            </div>
+          </section>
+
+          <!-- Section 2: Daily 5 Vocab -->
+          <section class="washi-card" id="section-vocab">
+            <div class="section-head">
+              <div class="section-title-wrap">
+                <span class="section-num">弐</span>
+                <div>
+                  <h3 class="section-title">每日精選 5 詞</h3>
+                  <p class="section-sub">上班族零負擔份量・瀏覽本頁已自動收錄至跨週記憶曲線</p>
+                </div>
+              </div>
+            </div>
+            <div class="vocab-grid" id="vocab-grid">
+              ${vocabHTML}
+            </div>
+          </section>
+
+          <!-- Section 3: Typing Catchball + AI Grammar Coach -->
+          <section class="washi-card" id="section-catchball">
+            <div class="section-head">
+              <div class="section-title-wrap">
+                <span class="section-num">参</span>
+                <div>
+                  <h3 class="section-title">打字接球＋AI 文法批改室</h3>
+                  <p class="section-sub">試著用自然口語接話，AI 會批改自然度並陪你聊下去</p>
+                </div>
+              </div>
+              <button type="button" class="key-status-btn ${hasKey ? 'configured' : ''}" id="btn-open-apikey">
+                <span>🔑 ${hasKey ? 'Gemini API Key 已設定' : '設定 Gemini API Key'}</span>
+              </button>
+            </div>
+
+            <p class="catchball-scene">${escapeHTML(dayObj.catchball.situation)}</p>
+
+            <div class="partner-prompt-box">
+              <button type="button" class="line-play-btn" data-speak-text="${escapeHTML(dayObj.catchball.partnerLineJp)}" aria-label="播放對方提問語音">🔊</button>
+              <div class="line-body">
+                <div class="line-speaker">
+                  <span class="speaker-name">${escapeHTML(dayObj.catchball.partnerName)}</span>
+                  <span class="speaker-role">丟球給你</span>
+                </div>
+                <div class="line-jp">${renderRubyOnly(dayObj.catchball.partnerLineJpRuby || dayObj.catchball.partnerLineJp)}</div>
+                <div class="line-zh">${escapeHTML(dayObj.catchball.partnerLineZh)}</div>
+              </div>
+            </div>
+
+            <p class="catchball-hint">💡 ${escapeHTML(dayObj.catchball.hint)}</p>
+
+            <div class="quick-chips-label">本日 5 詞快速帶入膠囊（點擊插入游標處）：</div>
+            <div class="quick-chips" id="quick-chips">
+              ${quickChipsHTML}
+            </div>
+
+            <textarea
+              id="catchball-input"
+              class="reply-textarea"
+              placeholder="用日文輕鬆回一句吧！例如：いいね！行こうよ…"
+              aria-label="日文口語回覆輸入框"
+            >${escapeHTML(savedDraft)}</textarea>
+
+            <div class="composer-footer">
+              <span class="char-meta" id="catchball-meta">已輸入 ${savedDraft.length} 字</span>
+              <div class="composer-btns">
+                <button type="button" class="btn-ghost" id="btn-clear-reply">清空</button>
+                <button type="button" class="btn-ai-submit" id="btn-submit-ai">
+                  <span>✨ AI 批改文法與自然度</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="feedback-container"></div>
+          </section>
+
+          <!-- Section 4: Vermilion Hanko Check-in Stamp -->
+          <section class="washi-card stamp-card" id="section-stamp">
+            <p class="stamp-caption">本日の学習記録・${escapeHTML(dayObj.prefecture)}手帖打卡</p>
+            <p class="stamp-sub">${stampedInfo ? `已於 ${escapeHTML(stampedInfo.date)} 完成蓋章！點擊印章可取消` : '聽完對話、練完接球後，幫今天的自己蓋上朱紅「済」印章吧'}</p>
+            <button type="button" class="hanko-btn ${stampedInfo ? 'stamped' : ''}" id="btn-hanko-stamp" aria-pressed="${Boolean(stampedInfo)}">
+              ${
+                stampedInfo
+                  ? `<span class="hanko-kanji">済</span><span class="hanko-date">${escapeHTML(stampedInfo.date)}</span>`
+                  : `<span class="hanko-label-unstamped">押印</span><span class="hanko-sub-unstamped">完成打卡</span>`
+              }
+            </button>
+            <div class="week-progress-note" id="week-progress-note">本週打卡進度：${weeklyStampedCount} / ${state.data.days.length} 天</div>
+          </section>
+        `;
+
+        bindDailyPageEvents(dayObj);
+
+        // Restore any feedback already rendered for this day in this session
+        if (state.feedbackByDay[dayObj.day]) {
+          renderFeedbackPanel(state.feedbackByDay[dayObj.day], dayObj);
+        }
+      }
+
+      function getShortSRSStatus(card) {
+        const today = getEffectiveToday();
+        const diff = (card.nextReviewEpochDay ?? today) - today;
+        if (card.stage === 0) return '已收錄・待初測';
+        if (diff <= 0) return `已收錄・今日到期`;
+        return `階段 ${card.stage}・${diff}天後`;
+      }
+
+      function isVocabUsedInText(vocabObj, text) {
+        if (!text) return false;
+        const forms = Array.isArray(vocabObj.forms) && vocabObj.forms.length ? vocabObj.forms : [vocabObj.word];
+        return forms.some((f) => f && text.includes(f));
+      }
+
+      function refreshCurrentVocabEnrollButtons() {
+        const dayObj = getCurrentDayObj();
+        if (!dayObj) return;
+        dayObj.vocab.forEach((v) => {
+          const btn = document.querySelector(`.srs-enroll-btn[data-enroll-word="${CSS.escape(v.word)}"]`);
+          if (!btn) return;
+          const card = state.srs.cards[v.word];
+          if (card) {
+            btn.classList.add('enrolled');
+            btn.textContent = '✓ ' + getShortSRSStatus(card);
+          } else {
+            btn.classList.remove('enrolled');
+            btn.textContent = '+ 加入記憶曲線';
+          }
+        });
+      }
+
+      function renderStampSectionOnly() {
+        const dayObj = getCurrentDayObj();
+        if (!dayObj) return;
+        const sec = document.getElementById('section-stamp');
+        if (!sec) return;
+        const stampedInfo = state.stamps[getStampKey(dayObj)];
+        const weeklyStampedCount = state.data.days.filter((d) => isDayStamped(d)).length;
+        const sub = sec.querySelector('.stamp-sub');
+        const btn = document.getElementById('btn-hanko-stamp');
+        const note = document.getElementById('week-progress-note');
+        if (sub) {
+          sub.textContent = stampedInfo
+            ? `已於 ${stampedInfo.date} 完成蓋章！點擊印章可取消`
+            : '聽完對話、練完接球後，幫今天的自己蓋上朱紅「済」印章吧';
+        }
+        if (btn) {
+          btn.classList.toggle('stamped', Boolean(stampedInfo));
+          btn.setAttribute('aria-pressed', String(Boolean(stampedInfo)));
+          btn.innerHTML = stampedInfo
+            ? `<span class="hanko-kanji">済</span><span class="hanko-date">${escapeHTML(stampedInfo.date)}</span>`
+            : `<span class="hanko-label-unstamped">押印</span><span class="hanko-sub-unstamped">完成打卡</span>`;
+        }
+        if (note) {
+          note.textContent = `本週打卡進度：${weeklyStampedCount} / ${state.data.days.length} 天`;
+        }
+      }
+
+      // ============================================================
+      // Bind Daily Page Events
+      // ============================================================
+      function bindDailyPageEvents(dayObj) {
+        // Dialogue controls
+        document.getElementById('btn-play-all').addEventListener('click', togglePlayAllDialogue);
+
+        document.querySelectorAll('.speed-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.speechRate = Number(btn.dataset.rate);
+            state.prefs.speechRate = state.speechRate;
+            saveJSON(STORAGE_KEYS.PREFS, state.prefs);
+            document.querySelectorAll('.speed-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            showToast(`朗讀語速已切換為 ${state.speechRate}x`);
+          });
+        });
+
+        document.getElementById('btn-toggle-blind').addEventListener('click', (e) => {
+          state.blindMode = !state.blindMode;
+          e.currentTarget.classList.toggle('amber-active', state.blindMode);
+          e.currentTarget.setAttribute('aria-pressed', String(state.blindMode));
+          document.getElementById('dialogue-list').classList.toggle('blind-mode', state.blindMode);
+          document.getElementById('blind-tip').classList.toggle('show', state.blindMode);
+          if (!state.blindMode) {
+            document.querySelectorAll('.line-jp.peeked').forEach((el) => el.classList.remove('peeked'));
+          }
+        });
+
+        document.getElementById('btn-toggle-furigana').addEventListener('click', (e) => {
+          state.showFurigana = !state.showFurigana;
+          state.prefs.showFurigana = state.showFurigana;
+          saveJSON(STORAGE_KEYS.PREFS, state.prefs);
+          e.currentTarget.classList.toggle('active', state.showFurigana);
+          e.currentTarget.setAttribute('aria-pressed', String(state.showFurigana));
+          document.body.classList.toggle('hide-furigana', !state.showFurigana);
+        });
+
+        document.getElementById('btn-toggle-zh').addEventListener('click', (e) => {
+          state.showZh = !state.showZh;
+          state.prefs.showZh = state.showZh;
+          saveJSON(STORAGE_KEYS.PREFS, state.prefs);
+          e.currentTarget.classList.toggle('active', state.showZh);
+          e.currentTarget.setAttribute('aria-pressed', String(state.showZh));
+          document.getElementById('dialogue-list').classList.toggle('hide-zh', !state.showZh);
+        });
+
+        // Single-line audio play
+        document.querySelectorAll('[data-play-line]').forEach((btn) => {
+          btn.addEventListener('click', () => playDialogueLine(Number(btn.dataset.playLine)));
+        });
+
+        // Blind mode single-line peek toggle
+        document.querySelectorAll('[data-peek-line]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            if (e.target.closest('.vocab-hl')) return;
+            if (state.blindMode) {
+              el.classList.toggle('peeked');
+            }
+          });
+        });
+
+        // Highlighted vocab inside dialogue -> popover + pronounce
+        document.querySelectorAll('.vocab-hl').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const word = btn.dataset.vocabWord;
+            const vocabObj = dayObj.vocab.find((v) => v.word === word);
+            if (!vocabObj) return;
+            speakJa(vocabObj.word);
+            openVocabPopover(vocabObj, btn);
+          });
+        });
+
+        // Generic speak buttons (vocab word, example sentence, catchball partner line)
+        document.querySelectorAll('[data-speak-text]').forEach((el) => {
+          const handler = () => speakJa(el.dataset.speakText);
+          el.addEventListener('click', handler);
+          if (el.getAttribute('role') === 'button') {
+            el.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handler();
+              }
+            });
+          }
+        });
+
+        // Vocab SRS enroll button
+        document.querySelectorAll('[data-enroll-word]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const word = btn.dataset.enrollWord;
+            const vocabObj = dayObj.vocab.find((v) => v.word === word);
+            if (!vocabObj) return;
+            if (!state.srs.cards[word]) {
+              mergeVocabIntoSRS(vocabObj, dayObj, { silent: false });
+              refreshCurrentVocabEnrollButtons();
+            } else {
+              openSRSModal();
+            }
+          });
+        });
+
+        // API key settings button
+        document.getElementById('btn-open-apikey').addEventListener('click', openApiKeyModal);
+
+        // Quick insert chips
+        const textarea = document.getElementById('catchball-input');
+        const metaEl = document.getElementById('catchball-meta');
+
+        const updateChipHighlight = () => {
+          const val = textarea.value;
+          state.drafts[getStampKey(dayObj)] = val;
+          saveJSON(STORAGE_KEYS.DRAFTS, state.drafts);
+          metaEl.textContent = `已輸入 ${val.length} 字`;
+          document.querySelectorAll('.insert-chip').forEach((chip) => {
+            const w = chip.dataset.insertWord;
+            const vObj = dayObj.vocab.find((x) => x.word === w);
+            const used = vObj && isVocabUsedInText(vObj, val);
+            chip.classList.toggle('used', used);
+            chip.firstElementChild.textContent = used ? '✓' : '+';
+          });
+        };
+
+        textarea.addEventListener('input', updateChipHighlight);
+
+        document.querySelectorAll('.insert-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const word = chip.dataset.insertWord;
+            const start = textarea.selectionStart ?? textarea.value.length;
+            const end = textarea.selectionEnd ?? textarea.value.length;
+            const before = textarea.value.slice(0, start);
+            const after = textarea.value.slice(end);
+            textarea.value = before + word + after;
+            const nextPos = start + word.length;
+            textarea.focus();
+            textarea.setSelectionRange(nextPos, nextPos);
+            updateChipHighlight();
+          });
+        });
+
+        document.getElementById('btn-clear-reply').addEventListener('click', () => {
+          textarea.value = '';
+          updateChipHighlight();
+          textarea.focus();
+        });
+
+        document.getElementById('btn-submit-ai').addEventListener('click', () => handleCatchballSubmit(dayObj));
+
+        // Hanko Check-in Stamp
+        document.getElementById('btn-hanko-stamp').addEventListener('click', () => {
+          const key = getStampKey(dayObj);
+          const btn = document.getElementById('btn-hanko-stamp');
+          if (state.stamps[key]) {
+            delete state.stamps[key];
+            saveJSON(STORAGE_KEYS.STAMPS, state.stamps);
+            renderStampSectionOnly();
+            renderDayCapsules();
+            showToast(`已取消 Day ${dayObj.day} 打卡印章`);
+          } else {
+            state.stamps[key] = {
+              date: formatDateDot(),
+              prefecture: dayObj.prefecture,
+              timestamp: new Date().toISOString()
+            };
+            saveJSON(STORAGE_KEYS.STAMPS, state.stamps);
+            renderStampSectionOnly();
+            btn.classList.remove('just-stamped');
+            void btn.offsetWidth;
+            btn.classList.add('just-stamped');
+            renderDayCapsules();
+            showToast(`🎉 Day ${dayObj.day} ${dayObj.prefecture} 打卡「済」蓋章完成！`);
+          }
+        });
+      }
+
+      // ============================================================
+      // Vocab Popover (for clicking highlighted words in dialogue)
+      // ============================================================
+      function openVocabPopover(vocabObj, anchorEl) {
+        const pop = document.getElementById('vocab-popover');
+        const backdrop = document.getElementById('vocab-popover-backdrop');
+        const card = state.srs.cards[vocabObj.word];
+
+        pop.innerHTML = `
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <div>
+              <div style="font-family:var(--font-serif);font-size:1.25rem;font-weight:700;color:var(--ink);">${escapeHTML(vocabObj.word)}</div>
+              <div style="font-size:0.84rem;color:var(--amber);font-weight:600;">${escapeHTML(vocabObj.reading)} <span class="vocab-pos" style="margin-left:4px;">${escapeHTML(vocabObj.pos || '口語')}</span></div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="mini-audio-btn" id="pop-speak-btn" aria-label="再聽一次發音">🔊</button>
+              <button type="button" class="popover-close" id="pop-close-btn" aria-label="關閉">✕</button>
+            </div>
+          </div>
+          <div style="font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:6px;">${escapeHTML(vocabObj.meaning)}</div>
+          ${vocabObj.nuance ? `<div style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:10px;line-height:1.6;">${escapeHTML(vocabObj.nuance)}</div>` : ''}
+          <div class="vocab-example" id="pop-example-btn" role="button" tabindex="0">
+            <span class="vocab-example-icon">🔊</span>
+            <div>
+              <div class="vocab-example-jp" style="font-size:0.88rem;">${renderRubyOnly(vocabObj.exampleJpRuby || vocabObj.exampleJp)}</div>
+              <div class="vocab-example-zh">${escapeHTML(vocabObj.exampleZh)}</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--forest-deep);">
+            <span>${card ? '✓ 已收錄於記憶曲線（' + escapeHTML(getShortSRSStatus(card)) + '）' : '點擊詞卡即可加入記憶曲線'}</span>
+          </div>
+        `;
+
+        pop.classList.add('open');
+        backdrop.classList.add('open');
+
+        // Position near anchorEl without overflowing viewport
+        const rect = anchorEl.getBoundingClientRect();
+        const popRect = pop.getBoundingClientRect();
+        const margin = 12;
+        let top = rect.bottom + 8;
+        if (top + popRect.height > window.innerHeight - margin) {
+          top = Math.max(margin, rect.top - popRect.height - 8);
+        }
+        let left = rect.left + rect.width / 2 - popRect.width / 2;
+        left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+        pop.style.top = `${top}px`;
+        pop.style.left = `${left}px`;
+
+        document.getElementById('pop-close-btn').addEventListener('click', closeVocabPopover);
+        document.getElementById('pop-speak-btn').addEventListener('click', () => speakJa(vocabObj.word));
+        document.getElementById('pop-example-btn').addEventListener('click', () => speakJa(vocabObj.exampleJp));
+      }
+
+      function closeVocabPopover() {
+        document.getElementById('vocab-popover').classList.remove('open');
+        document.getElementById('vocab-popover-backdrop').classList.remove('open');
+      }
+
+      // ============================================================
+      // Typing Catchball + Gemini 2.5 Flash API / Offline Mode
+      // ============================================================
+      async function handleCatchballSubmit(dayObj) {
+        const textarea = document.getElementById('catchball-input');
+        const userText = (textarea.value || '').trim();
+        const apiKey = getApiKey();
+
+        if (!userText && apiKey) {
+          showToast('請先輸入一句日文回覆再送出批改喔！');
+          textarea.focus();
+          return;
+        }
+
+        // Offline Mode if no API Key is set
+        if (!apiKey) {
+          const offlineResult = {
+            mode: 'offline',
+            userText,
+            vocabChecks: dayObj.vocab.map((v) => ({
+              word: v.word,
+              used: isVocabUsedInText(v, userText)
+            })),
+            references: dayObj.catchball.referenceReplies || []
+          };
+          state.feedbackByDay[dayObj.day] = offlineResult;
+          renderFeedbackPanel(offlineResult, dayObj);
+          return;
+        }
+
+        // Online Mode: Call Gemini 2.5 Flash directly from browser
+        const submitBtn = document.getElementById('btn-submit-ai');
+        const container = document.getElementById('feedback-container');
+        state.aiLoading = true;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>⏳ Gemini 批改中…</span>';
+        container.innerHTML = `
+          <div class="feedback-panel" style="text-align:center;padding:24px;">
+            <div class="spinner"></div>
+            <div style="font-size:0.88rem;color:var(--ink-muted);">正在請 Gemini 2.5 Flash 細讀你的日文口語與自然度…</div>
+          </div>
+        `;
+
+        const vocabSummary = dayObj.vocab.map((v) => `${v.word}（${v.meaning}）`).join('、');
+        const promptText = `你是一位親切道地的日語口語教練與日本好友。請以「繁體中文」批改學習者的日文平輩口語（タメ口）回覆，並以 JSON 格式回傳。
+
+【今日情境】
+地點：${dayObj.prefecture}・${dayObj.city}（${dayObj.spotName}）
+場景：${dayObj.catchball.situation}
+對方（${dayObj.catchball.partnerName}）說：「${dayObj.catchball.partnerLineJp}」
+本日核心 5 詞：${vocabSummary}
+
+【學習者的日文回覆】
+${userText}
+
+請嚴格只回傳以下 JSON 物件（不要多餘前言或 markdown）：
+{
+  "rating": 1到5的整數（自然度星等）,
+  "ratingLabel": "簡短四字評語，如道地自然、語氣親切等",
+  "praise": "先溫柔稱讚寫得好的地方（繁體中文，1-2句）",
+  "corrections": "助詞、文法或口語語氣的微調建議，若已很自然請說明原因（繁體中文）",
+  "nativeVersion": "日本人朋友間更常講的道地平輩口語版本（純日文，不要含中文）",
+  "nativeVersionMeaning": "上述道地版本的繁體中文意思",
+  "vocabComment": "針對本日 5 詞的使用回饋或鼓勵（繁體中文，1句）",
+  "partnerReply": "扮演對方（${dayObj.catchball.partnerName}），針對學習者剛才說的話用自然日本平輩口語接話回一句（純日文）",
+  "partnerReplyZh": "對方接話的繁體中文翻譯"
+}`;
+
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const resp = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: promptText }] }],
+              generationConfig: {
+                temperature: 0.7,
+                responseMimeType: 'application/json'
+              }
+            })
+          });
+
+          if (!resp.ok) {
+            const errBody = await resp.text().catch(() => '');
+            throw new Error(`HTTP ${resp.status} ${errBody.slice(0, 140)}`);
+          }
+
+          const json = await resp.json();
+          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+          const parsed = JSON.parse(cleaned);
+
+          const onlineResult = {
+            mode: 'online',
+            userText,
+            data: parsed
+          };
+          state.feedbackByDay[dayObj.day] = onlineResult;
+          renderFeedbackPanel(onlineResult, dayObj);
+        } catch (err) {
+          console.error('Gemini API error:', err);
+          const errorResult = {
+            mode: 'error',
+            userText,
+            errorMessage: String(err.message || err),
+            vocabChecks: dayObj.vocab.map((v) => ({
+              word: v.word,
+              used: isVocabUsedInText(v, userText)
+            })),
+            references: dayObj.catchball.referenceReplies || []
+          };
+          state.feedbackByDay[dayObj.day] = errorResult;
+          renderFeedbackPanel(errorResult, dayObj);
+        } finally {
+          state.aiLoading = false;
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<span>✨ AI 批改文法與自然度</span>';
+        }
+      }
+
+      function buildCopyablePrompt(dayObj, userText) {
+        const vocabList = dayObj.vocab.map((v) => v.word).join('、');
+        return [
+          `請幫我用繁體中文批改這句日文平輩口語（タメ口）回覆的自然度、助詞與文法，並提供更道地的日本人說法，最後扮演對方用日文自然接話回一句：`,
+          ``,
+          `【場景】${dayObj.prefecture}・${dayObj.spotName}：${dayObj.catchball.situation}`,
+          `【對方（${dayObj.catchball.partnerName}）說】${dayObj.catchball.partnerLineJp}`,
+          `【本日 5 個目標詞彙】${vocabList}`,
+          `【我的日文回覆】${userText || '（尚未填寫，請先給我 2 個自然回覆範例）'}`
+        ].join('\n');
+      }
+
+      function renderFeedbackPanel(result, dayObj) {
+        const container = document.getElementById('feedback-container');
+        if (!container) return;
+
+        if (result.mode === 'online' && result.data) {
+          const d = result.data;
+          const starsNum = Math.max(1, Math.min(5, Number(d.rating) || 4));
+          const starsStr = '★'.repeat(starsNum) + '☆'.repeat(5 - starsNum);
+          container.innerHTML = `
+            <div class="feedback-panel">
+              <div class="feedback-header">
+                <span class="feedback-badge online">✨ Gemini 2.5 Flash 批改完成</span>
+                <span class="star-rating" aria-label="自然度 ${starsNum} 顆星">${starsStr} <small style="font-size:0.78rem;color:var(--ink-muted);letter-spacing:0;">${escapeHTML(d.ratingLabel || '')}</small></span>
+              </div>
+
+              <div class="feedback-block">
+                <div class="feedback-label">🌿 亮點與鼓勵</div>
+                <p class="feedback-text">${escapeHTML(d.praise || '')}</p>
+              </div>
+
+              <div class="feedback-block">
+                <div class="feedback-label">✍️ 助詞與文法微調</div>
+                <p class="feedback-text">${escapeHTML(d.corrections || '')}</p>
+              </div>
+
+              <div class="feedback-block">
+                <div class="feedback-label">🇯🇵 日本人更常講的道地口語</div>
+                <div class="native-box">
+                  <button type="button" class="mini-audio-btn" data-fb-speak="${escapeHTML(d.nativeVersion || '')}" aria-label="朗讀道地口語版本">🔊</button>
+                  <div>
+                    <div style="font-size:0.98rem;font-weight:600;color:var(--ink);">${escapeHTML(d.nativeVersion || '')}</div>
+                    <div style="font-size:0.83rem;color:var(--ink-muted);margin-top:2px;">${escapeHTML(d.nativeVersionMeaning || '')}</div>
+                  </div>
+                </div>
+              </div>
+
+              ${
+                d.vocabComment
+                  ? `<div class="feedback-block"><div class="feedback-label">📌 本日 5 詞運用</div><p class="feedback-text">${escapeHTML(d.vocabComment)}</p></div>`
+                  : ''
+              }
+
+              <div class="feedback-block">
+                <div class="feedback-label">💬 ${escapeHTML(dayObj.catchball.partnerName)} 的接話回應</div>
+                <div class="partner-reply-box">
+                  <button type="button" class="mini-audio-btn" data-fb-speak="${escapeHTML(d.partnerReply || '')}" aria-label="朗讀對方接話回應">🔊</button>
+                  <div>
+                    <div style="font-size:0.98rem;font-weight:600;color:var(--ink);">${escapeHTML(d.partnerReply || '')}</div>
+                    <div style="font-size:0.83rem;color:var(--ink-muted);margin-top:2px;">${escapeHTML(d.partnerReplyZh || '')}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          // Offline mode OR graceful API error fallback
+          const usedCount = (result.vocabChecks || []).filter((x) => x.used).length;
+          const isError = result.mode === 'error';
+          const checksHTML = (result.vocabChecks || [])
+            .map(
+              (c) =>
+                `<span class="vocab-check-pill ${c.used ? 'hit' : 'miss'}">${c.used ? '✓' : '○'} ${escapeHTML(c.word)}</span>`
+            )
+            .join('');
+          const refsHTML = (result.references || [])
+            .map(
+              (r, idx) => `
+                <div class="native-box" style="margin-top:${idx ? '8px' : '0'};">
+                  <button type="button" class="mini-audio-btn" data-fb-speak="${escapeHTML(r.jp)}" aria-label="朗讀參考回覆 ${idx + 1}">🔊</button>
+                  <div>
+                    <div style="font-size:0.96rem;font-weight:600;color:var(--ink);">${escapeHTML(r.jp)}</div>
+                    <div style="font-size:0.82rem;color:var(--ink-muted);margin-top:2px;">${escapeHTML(r.zh)}</div>
+                  </div>
+                </div>
+              `
+            )
+            .join('');
+
+          container.innerHTML = `
+            <div class="feedback-panel">
+              <div class="feedback-header">
+                <span class="feedback-badge offline">${isError ? '⚠️ API 連線失敗・已切換離線參考模式' : '📖 離線練習模式（尚未設定 Gemini API Key）'}</span>
+              </div>
+
+              ${
+                isError
+                  ? `<p style="margin:0 0 12px;font-size:0.82rem;color:var(--vermilion-deep);">錯誤訊息：${escapeHTML(result.errorMessage)}（請檢查 API Key 是否正確或稍後再試）</p>`
+                  : ''
+              }
+
+              <div class="feedback-block">
+                <div class="feedback-label">📌 本日 5 詞使用檢查（已用 ${usedCount} / 5 詞）</div>
+                <div class="vocab-check-grid">${checksHTML}</div>
+              </div>
+
+              <div class="feedback-block">
+                <div class="feedback-label">🇯🇵 標準道地口語參考回覆</div>
+                ${refsHTML}
+              </div>
+
+              <div class="offline-actions">
+                <button type="button" class="action-btn" id="btn-copy-prompt">📋 一鍵複製 AI 批改提問文字</button>
+                <button type="button" class="btn-ghost" id="btn-inline-set-key">🔑 設定 Gemini API Key 開啟即時批改</button>
+              </div>
+            </div>
+          `;
+
+          const copyBtn = document.getElementById('btn-copy-prompt');
+          if (copyBtn) {
+            copyBtn.addEventListener('click', async () => {
+              const text = buildCopyablePrompt(dayObj, result.userText);
+              try {
+                await navigator.clipboard.writeText(text);
+                showToast('已複製提問文字！可直接貼給 Gemini 批改');
+              } catch {
+                // Fallback textarea copy
+                const tmp = document.createElement('textarea');
+                tmp.value = text;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand('copy');
+                tmp.remove();
+                showToast('已複製提問文字！');
+              }
+            });
+          }
+
+          const setKeyBtn = document.getElementById('btn-inline-set-key');
+          if (setKeyBtn) {
+            setKeyBtn.addEventListener('click', openApiKeyModal);
+          }
+        }
+
+        container.querySelectorAll('[data-fb-speak]').forEach((btn) => {
+          btn.addEventListener('click', () => speakJa(btn.dataset.fbSpeak));
+        });
+      }
+
+      // ============================================================
+      // SRS Modal Rendering & Interaction
+      // ============================================================
+      function openSRSModal() {
+        rebuildReviewQueue();
+        state.srsModal.tab = 'review';
+        renderSRSModalBody();
+        document.getElementById('srs-modal-backdrop').classList.add('open');
+      }
+
+      function closeSRSModal() {
+        document.getElementById('srs-modal-backdrop').classList.remove('open');
+      }
+
+      function renderSRSModalBody() {
+        const body = document.getElementById('srs-modal-body');
+        const allCards = getAllSRSCards();
+        const dueCards = getDueSRSCards();
+        const longTermCount = allCards.filter((c) => c.stage >= 3).length;
+        const today = getEffectiveToday();
+
+        // Update sim footer indicator
+        const simLabel = document.getElementById('sim-offset-label');
+        const simReset = document.getElementById('btn-sim-reset');
+        if (state.srs.dayOffset > 0) {
+          simLabel.textContent = `模擬 +${state.srs.dayOffset} 天`;
+          simLabel.style.display = 'inline';
+          simReset.style.display = 'inline-block';
+        } else {
+          simLabel.style.display = 'none';
+          simReset.style.display = 'none';
+        }
+
+        let tabContentHTML = '';
+
+        if (state.srsModal.tab === 'review') {
+          const nextWordKey = state.srsModal.queue[0];
+          const card = nextWordKey ? state.srs.cards[nextWordKey] : null;
+
+          if (!card) {
+            // Find earliest upcoming review
+            const upcoming = allCards
+              .filter((c) => c.nextReviewEpochDay > today)
+              .sort((a, b) => a.nextReviewEpochDay - b.nextReviewEpochDay)[0];
+            const nextHint = upcoming
+              ? `下一批到期詞彙將在 ${upcoming.nextReviewEpochDay - today} 天後出現（也可點下方「+1天模擬測試」搶先驗收！）`
+              : '切換瀏覽各天的都道府縣頁面，系統會自動收錄每日 5 詞。';
+            tabContentHTML = `
+              <div class="flashcard" style="text-align:center;padding:30px 20px;">
+                <div style="font-size:2.2rem;">🍵</div>
+                <div style="font-family:var(--font-serif);font-size:1.2rem;font-weight:700;color:var(--forest-deep);">今日記憶曲線複習全數完成！</div>
+                <p style="margin:0;font-size:0.86rem;color:var(--ink-muted);line-height:1.7;">${escapeHTML(nextHint)}</p>
+              </div>
+            `;
+          } else {
+            const nextGoodDays = SRS_INTERVALS[Math.min(card.stage, SRS_INTERVALS.length - 1)];
+            const nextHardDays = card.stage <= 1 ? 1 : SRS_INTERVALS[Math.min(card.stage - 1, SRS_INTERVALS.length - 1)];
+
+            tabContentHTML = `
+              <div class="flashcard">
+                <div class="flashcard-meta">
+                  <span class="stage-pill">${escapeHTML(STAGE_LABELS[Math.min(card.stage, STAGE_LABELS.length - 1)])}</span>
+                  <span>待複習剩餘 ${state.srsModal.queue.length} 詞 ｜ ${escapeHTML(card.prefecture || '')}</span>
+                </div>
+
+                <div class="flashcard-word">${escapeHTML(card.word)}</div>
+
+                <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="action-btn" id="srs-speak-word">🔊 聽詞彙發音</button>
+                  <button type="button" class="action-btn" id="srs-speak-ex">🔊 聽例句發音</button>
+                </div>
+
+                <div class="flashcard-cloze">
+                  <div style="font-size:0.74rem;color:var(--ink-light);margin-bottom:4px;">挖空例句回想看看：</div>
+                  <div>${buildClozeSentenceHTML(card)}</div>
+                </div>
+
+                ${
+                  !state.srsModal.flipped
+                    ? `<button type="button" class="btn-ai-submit" id="srs-flip-btn" style="width:100%;">👀 翻開看解答與完整例句</button>`
+                    : `
+                      <div class="flashcard-answer">
+                        <div style="text-align:center;">
+                          <div style="font-size:0.9rem;color:var(--amber);font-weight:700;">${escapeHTML(card.reading)} ${card.pos ? '・' + escapeHTML(card.pos) : ''}</div>
+                          <div style="font-size:1.1rem;font-weight:700;color:var(--ink);margin-top:3px;">${escapeHTML(card.meaning)}</div>
+                          ${card.nuance ? `<div style="font-size:0.82rem;color:var(--ink-muted);margin-top:4px;">${escapeHTML(card.nuance)}</div>` : ''}
+                        </div>
+
+                        <div class="vocab-example" id="srs-full-ex-btn" role="button" tabindex="0">
+                          <span class="vocab-example-icon">🔊</span>
+                          <div>
+                            <div class="vocab-example-jp">${renderRubyOnly(card.exampleJpRuby || card.exampleJp)}</div>
+                            <div class="vocab-example-zh">${escapeHTML(card.exampleZh)}</div>
+                          </div>
+                        </div>
+
+                        <div style="font-size:0.76rem;color:var(--ink-light);text-align:center;">請誠實自評，艾賓浩斯曲線將自動排程：</div>
+                        <div class="rating-grid">
+                          <button type="button" class="rate-btn again" data-rate-srs="again">
+                            <strong>😵 忘了重來</strong>
+                            <span>重回階段 0・稍後再測</span>
+                          </button>
+                          <button type="button" class="rate-btn hard" data-rate-srs="hard">
+                            <strong>🤔 模糊維持</strong>
+                            <span>維持階段・+${nextHardDays}天</span>
+                          </button>
+                          <button type="button" class="rate-btn good" data-rate-srs="good">
+                            <strong>⚡ 秒懂進階</strong>
+                            <span>下一階段・+${nextGoodDays}天</span>
+                          </button>
+                        </div>
+                      </div>
+                    `
+                }
+              </div>
+            `;
+          }
+        } else {
+          // All collected words bank (persists across weeks)
+          const sorted = [...allCards].sort((a, b) => a.nextReviewEpochDay - b.nextReviewEpochDay);
+          tabContentHTML = sorted.length
+            ? `<div class="wordbank-list">
+                ${sorted
+                  .map((c) => {
+                    const diff = (c.nextReviewEpochDay ?? today) - today;
+                    const isDue = diff <= 0;
+                    return `
+                      <div class="wordbank-row">
+                        <button type="button" class="mini-audio-btn" data-bank-speak="${escapeHTML(c.word)}" aria-label="發音 ${escapeHTML(c.word)}">🔊</button>
+                        <div class="wordbank-main">
+                          <div class="wordbank-title">${escapeHTML(c.word)} <span style="font-size:0.78rem;color:var(--amber);font-weight:600;font-family:var(--font-sans);">${escapeHTML(c.reading)}</span></div>
+                          <div class="wordbank-sub">${escapeHTML(c.meaning)} ｜ ${escapeHTML(c.prefecture || '')} ・ ${escapeHTML(STAGE_LABELS[Math.min(c.stage, STAGE_LABELS.length - 1)])}</div>
+                        </div>
+                        <span class="due-tag ${isDue ? 'now' : 'later'}">${isDue ? '今日到期' : diff + '天後'}</span>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>`
+            : `<p style="text-align:center;color:var(--ink-muted);padding:24px;">尚未收錄任何詞彙。</p>`;
+        }
+
+        body.innerHTML = `
+          <div class="srs-stats-row">
+            <div class="srs-stat">
+              <div class="srs-stat-val due">${dueCards.length}</div>
+              <div class="srs-stat-lbl">今日到期詞彙</div>
+            </div>
+            <div class="srs-stat">
+              <div class="srs-stat-val">${allCards.length}</div>
+              <div class="srs-stat-lbl">跨週累積詞庫</div>
+            </div>
+            <div class="srs-stat">
+              <div class="srs-stat-val">${longTermCount}</div>
+              <div class="srs-stat-lbl">7天+ 長效記憶</div>
+            </div>
+          </div>
+
+          <div class="srs-tabs">
+            <button type="button" class="srs-tab ${state.srsModal.tab === 'review' ? 'active' : ''}" data-srs-tab="review">翻卡測驗 (${dueCards.length})</button>
+            <button type="button" class="srs-tab ${state.srsModal.tab === 'bank' ? 'active' : ''}" data-srs-tab="bank">跨週詞庫總覽 (${allCards.length})</button>
+          </div>
+
+          ${tabContentHTML}
+        `;
+
+        // Bind modal body events
+        body.querySelectorAll('[data-srs-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.srsModal.tab = btn.dataset.srsTab;
+            if (state.srsModal.tab === 'review') rebuildReviewQueue();
+            renderSRSModalBody();
+          });
+        });
+
+        const nextWordKey = state.srsModal.queue[0];
+        const card = nextWordKey ? state.srs.cards[nextWordKey] : null;
+        if (card) {
+          const wBtn = document.getElementById('srs-speak-word');
+          const exBtn = document.getElementById('srs-speak-ex');
+          const fullBtn = document.getElementById('srs-full-ex-btn');
+          const flipBtn = document.getElementById('srs-flip-btn');
+          if (wBtn) wBtn.addEventListener('click', () => speakJa(card.word));
+          if (exBtn) exBtn.addEventListener('click', () => speakJa(card.exampleJp));
+          if (fullBtn) fullBtn.addEventListener('click', () => speakJa(card.exampleJp));
+          if (flipBtn) {
+            flipBtn.addEventListener('click', () => {
+              state.srsModal.flipped = true;
+              renderSRSModalBody();
+            });
+          }
+          body.querySelectorAll('[data-rate-srs]').forEach((btn) => {
+            btn.addEventListener('click', () => rateSRSCard(card.word, btn.dataset.rateSrs));
+          });
+        }
+
+        body.querySelectorAll('[data-bank-speak]').forEach((btn) => {
+          btn.addEventListener('click', () => speakJa(btn.dataset.bankSpeak));
+        });
+      }
+
+      // ============================================================
+      // API Key Modal
+      // ============================================================
+      function openApiKeyModal() {
+        const input = document.getElementById('gemini-key-input');
+        input.value = getApiKey();
+        document.getElementById('apikey-modal-backdrop').classList.add('open');
+        setTimeout(() => input.focus(), 60);
+      }
+
+      function closeApiKeyModal() {
+        document.getElementById('apikey-modal-backdrop').classList.remove('open');
+      }
+
+      function updateApiKeyButtonUI() {
+        const btn = document.getElementById('btn-open-apikey');
+        if (!btn) return;
+        const hasKey = Boolean(getApiKey());
+        btn.classList.toggle('configured', hasKey);
+        btn.innerHTML = `<span>🔑 ${hasKey ? 'Gemini API Key 已設定' : '設定 Gemini API Key'}</span>`;
+      }
+
+      // ============================================================
+      // Day Selection Flow
+      // ============================================================
+      function selectDay(dayNum) {
+        stopSpeech();
+        closeVocabPopover();
+        state.currentDay = dayNum;
+        state.prefs.lastDay = dayNum;
+        saveJSON(STORAGE_KEYS.PREFS, state.prefs);
+
+        const dayObj = getCurrentDayObj();
+        if (!dayObj) return;
+
+        // Auto-enroll this day's 5 words into cross-week SRS without overwriting old words
+        autoEnrollDayVocab(dayObj);
+        updateScenery(dayObj);
+        renderDayCapsules();
+        renderDailyPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ============================================================
+      // Global Event Listeners
+      // ============================================================
+      function bindGlobalEvents() {
+        // Scenic Mode
+        const enterScenic = () => {
+          closeVocabPopover();
+          document.body.classList.add('scenic-mode');
+        };
+        const exitScenic = () => {
+          document.body.classList.remove('scenic-mode');
+        };
+        document.getElementById('btn-scenic-mode').addEventListener('click', enterScenic);
+        document.getElementById('scenic-overlay').addEventListener('click', exitScenic);
+        document.getElementById('scenic-overlay').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') exitScenic();
+        });
+
+        // Escape closes scenic mode, popover, or modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            exitScenic();
+            closeVocabPopover();
+            closeSRSModal();
+            closeApiKeyModal();
+          }
+        });
+
+        // Popover backdrop
+        document.getElementById('vocab-popover-backdrop').addEventListener('click', closeVocabPopover);
+
+        // SRS Modal controls
+        document.getElementById('btn-open-srs').addEventListener('click', openSRSModal);
+        document.getElementById('btn-close-srs').addEventListener('click', closeSRSModal);
+        document.getElementById('srs-modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'srs-modal-backdrop') closeSRSModal();
+        });
+
+        // Export / Import / Sim +1 day
+        document.getElementById('btn-export-json').addEventListener('click', exportBackupJSON);
+        document.getElementById('btn-import-json').addEventListener('click', () => {
+          document.getElementById('import-file-input').click();
+        });
+        document.getElementById('import-file-input').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) importBackupJSON(file);
+          e.target.value = '';
+        });
+        document.getElementById('btn-sim-next-day').addEventListener('click', simulateNextDay);
+        document.getElementById('btn-sim-reset').addEventListener('click', resetSimulatedDays);
+
+        // API Key Modal controls
+        document.getElementById('btn-close-apikey').addEventListener('click', closeApiKeyModal);
+        document.getElementById('btn-cancel-apikey').addEventListener('click', closeApiKeyModal);
+        document.getElementById('apikey-modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'apikey-modal-backdrop') closeApiKeyModal();
+        });
+        document.getElementById('btn-save-apikey').addEventListener('click', () => {
+          const val = document.getElementById('gemini-key-input').value.trim();
+          setApiKey(val);
+          updateApiKeyButtonUI();
+          closeApiKeyModal();
+          showToast(val ? '🔑 Gemini API Key 已安全儲存於本機瀏覽器' : '已清除 API Key，切換回離線參考模式');
+        });
+        document.getElementById('btn-clear-apikey').addEventListener('click', () => {
+          setApiKey('');
+          document.getElementById('gemini-key-input').value = '';
+          updateApiKeyButtonUI();
+          closeApiKeyModal();
+          showToast('已清除本機儲存的 Gemini API Key');
+        });
+      }
+
+      // ============================================================
+      // Bootstrap: Fetch relative ./data.json & ./visited.json
+      // ============================================================
+      async function initApp() {
+        initSpeechVoices();
+        bindGlobalEvents();
+
+        try {
+          const [dataResp, visitedResp] = await Promise.all([
+            fetch('./data.json?t=' + Date.now()),
+            fetch('./visited.json?t=' + Date.now()).catch(() => null)
+          ]);
+
+          if (!dataResp.ok) {
+            throw new Error(`無法讀取 data.json（HTTP ${dataResp.status}）`);
+          }
+          state.data = await dataResp.json();
+
+          if (visitedResp && visitedResp.ok) {
+            state.visited = await visitedResp.json();
+          }
+
+          // Update journey badge in top bar
+          const pill = document.getElementById('journey-pill');
+          if (pill) {
+            const monthLabel = state.data.monthLabel || '冬旅';
+            const visitedStr = state.visited
+              ? `${state.visited.visitedCount || state.visited.visited?.length || 7}/${state.visited.totalPrefectures || 47} 都道府県`
+              : '';
+            pill.textContent = visitedStr ? `${monthLabel} ｜ ${visitedStr}` : monthLabel;
+          }
+
+          // Validate saved lastDay exists in loaded data
+          const validDay = state.data.days.some((d) => d.day === state.currentDay);
+          if (!validDay && state.data.days.length) {
+            state.currentDay = state.data.days[0].day;
+          }
+
+          selectDay(state.currentDay);
+        } catch (err) {
+          console.error(err);
+          document.getElementById('notebook-main').innerHTML = `
+            <section class="washi-card loading-card">
+              <p style="font-size:1.1rem;font-weight:700;color:var(--vermilion-deep);margin:0 0 8px;">手帖資料載入失敗</p>
+              <p style="margin:0;font-size:0.88rem;color:var(--ink-muted);">${escapeHTML(err.message)}</p>
+              <p style="margin:8px 0 0;font-size:0.8rem;color:var(--ink-light);">請確認 <code>data.json</code> 與 <code>index.html</code> 位於同一目錄並透過網頁伺服器開啟。</p>
+            </section>
+          `;
+        }
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>

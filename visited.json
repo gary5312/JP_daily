@@ -1,0 +1,72 @@
+{
+  "project": "旅する日本語・47都道府県口語手帖",
+  "totalPrefectures": 47,
+  "visitedCount": 7,
+  "remainingCount": 40,
+  "lastUpdated": "2026-12-15",
+  "visited": [
+    {
+      "code": "04",
+      "prefecture": "宮城",
+      "prefectureJp": "宮城県",
+      "region": "東北",
+      "spot": "仙台・定禪寺通（SENDAI光のページェント）",
+      "weekId": "2026-W51",
+      "day": 1
+    },
+    {
+      "code": "01",
+      "prefecture": "北海道",
+      "prefectureJp": "北海道",
+      "region": "北海道",
+      "spot": "小樽運河・冬夜煤氣燈",
+      "weekId": "2026-W51",
+      "day": 2
+    },
+    {
+      "code": "21",
+      "prefecture": "岐阜",
+      "prefectureJp": "岐阜県",
+      "region": "中部",
+      "spot": "白川鄉・雪夜合掌造聚落",
+      "weekId": "2026-W51",
+      "day": 3
+    },
+    {
+      "code": "26",
+      "prefecture": "京都",
+      "prefectureJp": "京都府",
+      "region": "近畿",
+      "spot": "金閣寺・冬日雪妝金閣",
+      "weekId": "2026-W51",
+      "day": 4
+    },
+    {
+      "code": "20",
+      "prefecture": "長野",
+      "prefectureJp": "長野県",
+      "region": "中部",
+      "spot": "地獄谷野猿公苑・雪猴泡湯",
+      "weekId": "2026-W51",
+      "day": 5
+    },
+    {
+      "code": "34",
+      "prefecture": "廣島",
+      "prefectureJp": "広島県",
+      "region": "中國",
+      "spot": "嚴島神社・暮色海上大鳥居",
+      "weekId": "2026-W51",
+      "day": 6
+    },
+    {
+      "code": "43",
+      "prefecture": "熊本",
+      "prefectureJp": "熊本県",
+      "region": "九州",
+      "spot": "黑川溫泉・湯明竹燈冬夜",
+      "weekId": "2026-W51",
+      "day": 7
+    }
+  ]
+}
