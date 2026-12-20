@@ -1,9 +1,9 @@
 {
   "project": "旅する日本語・47都道府県口語手帖",
   "totalPrefectures": 47,
-  "visitedCount": 7,
-  "remainingCount": 40,
-  "lastUpdated": "2026-12-15",
+  "visitedCount": 14,
+  "remainingCount": 33,
+  "lastUpdated": "2026-12-20",
   "visited": [
     {
       "code": "04",
@@ -66,6 +66,69 @@
       "region": "九州",
       "spot": "黑川溫泉・湯明竹燈冬夜",
       "weekId": "2026-W51",
+      "day": 7
+    },
+    {
+      "code": "13",
+      "prefecture": "東京",
+      "prefectureJp": "東京都",
+      "region": "關東",
+      "spot": "六本木けやき坂通・冬季點燈",
+      "weekId": "2026-W52",
+      "day": 1
+    },
+    {
+      "code": "06",
+      "prefecture": "山形",
+      "prefectureJp": "山形県",
+      "region": "東北",
+      "spot": "銀山溫泉・暮雪瓦斯燈街景",
+      "weekId": "2026-W52",
+      "day": 2
+    },
+    {
+      "code": "17",
+      "prefecture": "石川",
+      "prefectureJp": "石川県",
+      "region": "中部",
+      "spot": "兼六園・冬之風物詩雪吊",
+      "weekId": "2026-W52",
+      "day": 3
+    },
+    {
+      "code": "19",
+      "prefecture": "山梨",
+      "prefectureJp": "山梨県",
+      "region": "中部",
+      "spot": "河口湖・冬晴雪冠富士山",
+      "weekId": "2026-W52",
+      "day": 4
+    },
+    {
+      "code": "28",
+      "prefecture": "兵庫",
+      "prefectureJp": "兵庫県",
+      "region": "近畿",
+      "spot": "城崎溫泉・柳畔冬夜外湯巡禮",
+      "weekId": "2026-W52",
+      "day": 5
+    },
+    {
+      "code": "38",
+      "prefecture": "愛媛",
+      "prefectureJp": "愛媛県",
+      "region": "四國",
+      "spot": "道後溫泉本館・冬夜湯煙與蜜柑",
+      "weekId": "2026-W52",
+      "day": 6
+    },
+    {
+      "code": "44",
+      "prefecture": "大分",
+      "prefectureJp": "大分県",
+      "region": "九州",
+      "spot": "由布院・金鱗湖冬晨朝霧",
+      "weekId": "2026-W52",
       "day": 7
     }
   ]
