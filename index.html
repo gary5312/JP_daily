@@ -614,6 +614,27 @@
       color: #FDFBF7;
     }
 
+    .voice-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      border: 1px solid rgba(58, 90, 64, 0.28);
+      background: rgba(58, 90, 64, 0.08);
+      color: var(--forest-deep);
+    }
+
+    .voice-badge.fallback {
+      border-color: rgba(180, 140, 90, 0.35);
+      background: rgba(244, 238, 227, 0.8);
+      color: var(--ink-muted);
+    }
+
     .toggle-chip {
       display: inline-flex;
       align-items: center;
@@ -2022,6 +2043,8 @@
       const state = {
         data: null,
         visited: null,
+        audioManifest: null,
+        currentAudio: null,
         currentDay: 1,
         activeBgSlot: 'a',
         speechRate: 1.0,
@@ -2261,7 +2284,7 @@
       }
 
       // ============================================================
-      // Web Speech API (ja-JP)
+      // Neural MP3 Audio Engine + Web Speech API (ja-JP) Fallback
       // ============================================================
       function initSpeechVoices() {
         if (!('speechSynthesis' in window)) return;
@@ -2269,8 +2292,21 @@
           const voices = window.speechSynthesis.getVoices() || [];
           const jaVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
           if (!jaVoices.length) return;
-          // Prefer natural Japanese voices
-          const preferred = ['kyoko', 'google 日本語', 'otoya', 'o-ren', 'haruka', 'nanami', 'keita'];
+          // Prefer high-quality natural/neural Japanese voices when falling back
+          const preferred = [
+            'nanami online',
+            'natural',
+            'neural',
+            'nanami',
+            'google 日本語',
+            'enhanced',
+            'premium',
+            'kyoko',
+            'keita',
+            'otoya',
+            'o-ren',
+            'haruka'
+          ];
           for (const name of preferred) {
             const found = jaVoices.find((v) => v.name.toLowerCase().includes(name));
             if (found) {
@@ -2284,20 +2320,50 @@
         window.speechSynthesis.onvoiceschanged = pickVoice;
       }
 
-      function stopSpeech() {
-        state.isPlayingAll = false;
-        state.speakingLineIndex = -1;
+      function resolveAudioUrl(text, audioKey) {
+        const m = state.audioManifest;
+        if (!m) return null;
+        const rel = (audioKey && m.byKey && m.byKey[audioKey]) || (text && m.byText && m.byText[text]);
+        if (!rel) return null;
+        return rel.startsWith('./') || rel.startsWith('http') ? rel : './' + rel;
+      }
+
+      function hasWeekNeuralAudio(dayObj) {
+        const m = state.audioManifest;
+        if (!m || !dayObj) return false;
+        const weekId = state.data ? state.data.weekId : '';
+        return Boolean(resolveAudioUrl(dayObj.dialogue?.[0]?.jp, `dialogue:${weekId}:d${dayObj.day}:l0`));
+      }
+
+      function stopActiveAudioOnly() {
+        if (state.currentAudio) {
+          try {
+            state.currentAudio.onplay = null;
+            state.currentAudio.onended = null;
+            state.currentAudio.onerror = null;
+            state.currentAudio.pause();
+            state.currentAudio.currentTime = 0;
+          } catch {}
+          state.currentAudio = null;
+        }
         if ('speechSynthesis' in window) {
           try {
             window.speechSynthesis.cancel();
           } catch {}
         }
+      }
+
+      function stopSpeech() {
+        state.isPlayingAll = false;
+        state.speakingLineIndex = -1;
+        stopActiveAudioOnly();
         updateSpeakingUI();
       }
 
-      function speakJa(text, { onStart, onEnd, rate } = {}) {
+      function speakWithWebSpeech(text, { onStart, onEnd, rate } = {}) {
         if (!('speechSynthesis' in window)) {
           showToast('此瀏覽器不支援語音朗讀功能');
+          if (onEnd) onEnd();
           return;
         }
         window.speechSynthesis.cancel();
@@ -2313,6 +2379,45 @@
         window.speechSynthesis.speak(utter);
       }
 
+      function speakJa(text, { onStart, onEnd, rate, audioKey } = {}) {
+        stopActiveAudioOnly();
+        const audioUrl = resolveAudioUrl(text, audioKey);
+        if (audioUrl) {
+          const audio = new Audio(audioUrl);
+          const playbackRate = rate || state.speechRate || 1.0;
+          audio.playbackRate = playbackRate;
+          if ('preservesPitch' in audio) audio.preservesPitch = true;
+          if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+          state.currentAudio = audio;
+
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            if (state.currentAudio === audio) state.currentAudio = null;
+            if (onEnd) onEnd();
+          };
+          const fallback = () => {
+            if (settled || state.currentAudio !== audio) return;
+            settled = true;
+            state.currentAudio = null;
+            speakWithWebSpeech(text, { onStart, onEnd, rate });
+          };
+
+          audio.onplay = () => {
+            if (onStart) onStart();
+          };
+          audio.onended = finish;
+          audio.onerror = fallback;
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(fallback);
+          }
+          return;
+        }
+        speakWithWebSpeech(text, { onStart, onEnd, rate });
+      }
+
       function playDialogueLine(idx) {
         const dayObj = getCurrentDayObj();
         if (!dayObj || !dayObj.dialogue[idx]) return;
@@ -2323,7 +2428,9 @@
         state.isPlayingAll = false;
         state.speakingLineIndex = idx;
         updateSpeakingUI();
+        const weekId = state.data ? state.data.weekId : '';
         speakJa(dayObj.dialogue[idx].jp, {
+          audioKey: `dialogue:${weekId}:d${dayObj.day}:l${idx}`,
           onEnd: () => {
             if (!state.isPlayingAll && state.speakingLineIndex === idx) {
               state.speakingLineIndex = -1;
@@ -2351,12 +2458,24 @@
         }
         state.speakingLineIndex = idx;
         updateSpeakingUI();
+        const weekId = state.data ? state.data.weekId : '';
+        // Prefetch next line's MP3 for zero-lag speaker transitions
+        const nextLine = dayObj.dialogue[idx + 1];
+        if (nextLine) {
+          const nextUrl = resolveAudioUrl(nextLine.jp, `dialogue:${weekId}:d${dayObj.day}:l${idx + 1}`);
+          if (nextUrl) {
+            const pre = new Audio();
+            pre.preload = 'auto';
+            pre.src = nextUrl;
+          }
+        }
         speakJa(dayObj.dialogue[idx].jp, {
+          audioKey: `dialogue:${weekId}:d${dayObj.day}:l${idx}`,
           onEnd: () => {
             if (!state.isPlayingAll) return;
             setTimeout(() => {
               if (state.isPlayingAll) playSequential(dayObj, idx + 1);
-            }, 340);
+            }, 300);
           }
         });
       }
@@ -2687,6 +2806,9 @@
           })
           .join('');
 
+        const weekId = state.data ? state.data.weekId : '';
+        const neuralReady = hasWeekNeuralAudio(dayObj);
+
         const vocabHTML = dayObj.vocab
           .map((v, idx) => {
             const card = state.srs.cards[v.word];
@@ -2701,7 +2823,7 @@
                     <span class="vocab-pos">${escapeHTML(v.pos || '口語')}</span>
                   </div>
                   <div class="vocab-actions">
-                    <button type="button" class="mini-audio-btn" data-speak-text="${escapeHTML(v.word)}" aria-label="發音 ${escapeHTML(v.word)}">🔊</button>
+                    <button type="button" class="mini-audio-btn" data-speak-text="${escapeHTML(v.word)}" data-audio-key="${escapeHTML(`vocab:${weekId}:d${dayObj.day}:v${idx}:w`)}" aria-label="發音 ${escapeHTML(v.word)}">🔊</button>
                     <button type="button" class="srs-enroll-btn ${enrolled ? 'enrolled' : ''}" data-enroll-word="${escapeHTML(v.word)}">
                       ${enrolled ? '✓ ' + escapeHTML(stageText) : '+ 加入記憶曲線'}
                     </button>
@@ -2709,7 +2831,7 @@
                 </div>
                 <div class="vocab-meaning">${escapeHTML(v.meaning)}</div>
                 ${v.nuance ? `<div class="vocab-nuance">${escapeHTML(v.nuance)}</div>` : ''}
-                <div class="vocab-example" role="button" tabindex="0" data-speak-text="${escapeHTML(v.exampleJp)}" aria-label="點此朗讀例句">
+                <div class="vocab-example" role="button" tabindex="0" data-speak-text="${escapeHTML(v.exampleJp)}" data-audio-key="${escapeHTML(`vocab:${weekId}:d${dayObj.day}:v${idx}:ex`)}" aria-label="點此朗讀例句">
                   <span class="vocab-example-icon">🔊</span>
                   <div>
                     <div class="vocab-example-jp">${renderRubyOnly(v.exampleJpRuby || v.exampleJp)}</div>
@@ -2755,6 +2877,9 @@
                   <p class="section-sub">點擊琥珀色底線詞彙即可即時查義並發音</p>
                 </div>
               </div>
+              <span class="voice-badge ${neuralReady ? '' : 'fallback'}" title="${neuralReady ? '已啟用預先產製的日語 Neural AI 男女分聲道配音' : '尚無本週 MP3 音檔，目前自動使用瀏覽器語音備援'}">
+                ${neuralReady ? '🎙️ 真人感雙人配音' : '🔊 系統語音備援'}
+              </span>
             </div>
 
             <div class="dialogue-toolbar">
@@ -2819,7 +2944,7 @@
             <p class="catchball-scene">${escapeHTML(dayObj.catchball.situation)}</p>
 
             <div class="partner-prompt-box">
-              <button type="button" class="line-play-btn" data-speak-text="${escapeHTML(dayObj.catchball.partnerLineJp)}" aria-label="播放對方提問語音">🔊</button>
+              <button type="button" class="line-play-btn" data-speak-text="${escapeHTML(dayObj.catchball.partnerLineJp)}" data-audio-key="${escapeHTML(`catchball:${weekId}:d${dayObj.day}`)}" aria-label="播放對方提問語音">🔊</button>
               <div class="line-body">
                 <div class="line-speaker">
                   <span class="speaker-name">${escapeHTML(dayObj.catchball.partnerName)}</span>
@@ -2950,6 +3075,9 @@
             state.speechRate = Number(btn.dataset.rate);
             state.prefs.speechRate = state.speechRate;
             saveJSON(STORAGE_KEYS.PREFS, state.prefs);
+            if (state.currentAudio) {
+              state.currentAudio.playbackRate = state.speechRate;
+            }
             document.querySelectorAll('.speed-btn').forEach((b) => b.classList.toggle('active', b === btn));
             showToast(`朗讀語速已切換為 ${state.speechRate}x`);
           });
@@ -3013,7 +3141,7 @@
 
         // Generic speak buttons (vocab word, example sentence, catchball partner line)
         document.querySelectorAll('[data-speak-text]').forEach((el) => {
-          const handler = () => speakJa(el.dataset.speakText);
+          const handler = () => speakJa(el.dataset.speakText, { audioKey: el.dataset.audioKey });
           el.addEventListener('click', handler);
           if (el.getAttribute('role') === 'button') {
             el.addEventListener('keydown', (e) => {
@@ -3767,9 +3895,10 @@ ${userText}
         bindGlobalEvents();
 
         try {
-          const [dataResp, visitedResp] = await Promise.all([
+          const [dataResp, visitedResp, audioResp] = await Promise.all([
             fetch('./data.json?t=' + Date.now()),
-            fetch('./visited.json?t=' + Date.now()).catch(() => null)
+            fetch('./visited.json?t=' + Date.now()).catch(() => null),
+            fetch('./audio/manifest.json?t=' + Date.now()).catch(() => null)
           ]);
 
           if (!dataResp.ok) {
@@ -3779,6 +3908,14 @@ ${userText}
 
           if (visitedResp && visitedResp.ok) {
             state.visited = await visitedResp.json();
+          }
+
+          if (audioResp && audioResp.ok) {
+            try {
+              state.audioManifest = await audioResp.json();
+            } catch {
+              state.audioManifest = null;
+            }
           }
 
           // Update journey badge in top bar
