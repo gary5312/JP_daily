@@ -4,12 +4,12 @@ Generate natural Japanese Neural TTS MP3 files for 旅する日本語・47都道
 
 Uses Microsoft Edge Neural TTS (edge-tts, free & no API key required) with
 speaker-aware voice casting:
-  - Female / narration / vocab: ja-JP-NanamiNeural (clear, gentle young female voice)
-  - Male dialogue partner:      ja-JP-KeitaNeural  (natural young male voice)
+  - Dialogue female speaker: ja-JP-NanamiNeural (natural gentle young female)
+  - Dialogue male speaker:   ja-JP-KeitaNeural  (natural young male)
+  - Vocab & SRS flashcards:  ja-JP-NanamiNeural (+4Hz, +3% bright, cheerful young female)
 
-Outputs:
-  - audio/<weekId>/d{day}_*.mp3
-  - audio/manifest.json (merges with previous weeks so cross-week SRS keeps audio)
+Also backfills vocabulary & example MP3s for past weeks found in git history
+of `data.json`, so cross-week SRS flashcard reviews always use Neural MP3 audio.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import datetime
 import hashlib
 import json
 import re
-import sys
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +31,11 @@ MANIFEST_PATH = AUDIO_DIR / "manifest.json"
 
 FEMALE_VOICE = "ja-JP-NanamiNeural"
 MALE_VOICE = "ja-JP-KeitaNeural"
+
+# Bright, sweet, lively young female tuning for vocabulary & SRS flashcards
+VOCAB_VOICE = "ja-JP-NanamiNeural"
+VOCAB_PITCH = "+4Hz"
+VOCAB_RATE = "+3%"
 
 # Common Japanese speaker names used in dialogues for natural gender casting
 FEMALE_NAMES = {
@@ -68,7 +73,6 @@ def guess_gender(name: str) -> str | None:
         return "F"
     if n in MALE_NAMES:
         return "M"
-    # Heuristics for katakana given names
     if n.endswith(("コ", "ミ", "カ", "ナ", "ノ", "ホ", "ネ", "リ", "ユ")):
         return "F"
     if n.endswith(("タ", "ト", "キ", "ヤ", "ジ", "スケ", "ロウ", "オ")):
@@ -77,10 +81,7 @@ def guess_gender(name: str) -> str | None:
 
 
 def assign_day_voices(day_obj: dict[str, Any]) -> dict[str, tuple[str, str]]:
-    """
-    Assign (voice_name, pitch) to each speaker in a day's dialogue.
-    Ensures distinct voices between two conversation partners.
-    """
+    """Assign (voice_name, pitch) to each speaker in a day's dialogue."""
     speakers: list[str] = []
     for line in day_obj.get("dialogue", []):
         sp = (line.get("speaker") or "").strip()
@@ -92,7 +93,7 @@ def assign_day_voices(day_obj: dict[str, Any]) -> dict[str, tuple[str, str]]:
         speakers.append(cb_partner)
 
     casting: dict[str, tuple[str, str]] = {}
-    if len(speakers) == 0:
+    if not speakers:
         return casting
 
     if len(speakers) == 1:
@@ -116,7 +117,6 @@ def assign_day_voices(day_obj: dict[str, Any]) -> dict[str, tuple[str, str]]:
         casting[speakers[0]] = (MALE_VOICE, "+2Hz")
         casting[speakers[1]] = (MALE_VOICE, "-3Hz")
     else:
-        # Default natural pair: female + male
         if g0 == "M" or g1 == "F":
             casting[speakers[0]] = (MALE_VOICE, "+0Hz")
             casting[speakers[1]] = (FEMALE_VOICE, "+0Hz")
@@ -134,6 +134,40 @@ def assign_day_voices(day_obj: dict[str, Any]) -> dict[str, tuple[str, str]]:
     return casting
 
 
+def build_vocab_tasks(data: dict[str, Any]) -> list[dict[str, str]]:
+    """Build vocabulary & example sentence tasks (bright young female voice)."""
+    week_id = data.get("weekId") or "current"
+    tasks: list[dict[str, str]] = []
+    for day_obj in data.get("days", []):
+        day_num = day_obj["day"]
+        for idx, v in enumerate(day_obj.get("vocab", [])):
+            word = (v.get("word") or "").strip()
+            if word:
+                tasks.append({
+                    "key": f"vocab:{week_id}:d{day_num}:v{idx}:w",
+                    "relPath": f"audio/{week_id}/d{day_num}_v{idx}_w.mp3",
+                    "text": word,
+                    "ttsText": clean_tts_text(word),
+                    "voice": VOCAB_VOICE,
+                    "pitch": VOCAB_PITCH,
+                    "rate": VOCAB_RATE,
+                    "speaker": "vocab_tutor",
+                })
+            ex = (v.get("exampleJp") or "").strip()
+            if ex:
+                tasks.append({
+                    "key": f"vocab:{week_id}:d{day_num}:v{idx}:ex",
+                    "relPath": f"audio/{week_id}/d{day_num}_v{idx}_ex.mp3",
+                    "text": ex,
+                    "ttsText": clean_tts_text(ex),
+                    "voice": VOCAB_VOICE,
+                    "pitch": VOCAB_PITCH,
+                    "rate": VOCAB_RATE,
+                    "speaker": "vocab_tutor",
+                })
+    return tasks
+
+
 def build_tasks(data: dict[str, Any]) -> list[dict[str, str]]:
     """Collect all audio synthesis tasks for the current week in data.json."""
     week_id = data.get("weekId") or "current"
@@ -146,7 +180,7 @@ def build_tasks(data: dict[str, Any]) -> list[dict[str, str]]:
 
         # 1. Dialogue lines
         for idx, line in enumerate(day_obj.get("dialogue", [])):
-            jp = line.get("jp", "")
+            jp = (line.get("jp") or "").strip()
             if not jp:
                 continue
             sp = (line.get("speaker") or "").strip()
@@ -158,38 +192,14 @@ def build_tasks(data: dict[str, Any]) -> list[dict[str, str]]:
                 "ttsText": clean_tts_text(jp),
                 "voice": voice,
                 "pitch": pitch,
+                "rate": "+0%",
                 "speaker": sp,
             })
 
-        # 2. Vocabulary words & example sentences (clear gentle female voice)
-        for idx, v in enumerate(day_obj.get("vocab", [])):
-            word = v.get("word", "")
-            if word:
-                tasks.append({
-                    "key": f"vocab:{week_id}:d{day_num}:v{idx}:w",
-                    "relPath": f"audio/{week_id}/d{day_num}_v{idx}_w.mp3",
-                    "text": word,
-                    "ttsText": clean_tts_text(word),
-                    "voice": FEMALE_VOICE,
-                    "pitch": "+0Hz",
-                    "speaker": "narrator",
-                })
-            ex = v.get("exampleJp", "")
-            if ex:
-                tasks.append({
-                    "key": f"vocab:{week_id}:d{day_num}:v{idx}:ex",
-                    "relPath": f"audio/{week_id}/d{day_num}_v{idx}_ex.mp3",
-                    "text": ex,
-                    "ttsText": clean_tts_text(ex),
-                    "voice": FEMALE_VOICE,
-                    "pitch": "+0Hz",
-                    "speaker": "narrator",
-                })
-
-        # 3. Catchball partner prompt (uses same voice as partner in dialogue)
+        # 2. Catchball partner prompt (same voice as partner in dialogue)
         cb = day_obj.get("catchball") or {}
         partner_name = (cb.get("partnerName") or "").strip()
-        partner_line = cb.get("partnerLineJp", "")
+        partner_line = (cb.get("partnerLineJp") or "").strip()
         partner_voice, partner_pitch = casting.get(partner_name, (FEMALE_VOICE, "+0Hz"))
         if partner_line:
             tasks.append({
@@ -199,10 +209,11 @@ def build_tasks(data: dict[str, Any]) -> list[dict[str, str]]:
                 "ttsText": clean_tts_text(partner_line),
                 "voice": partner_voice,
                 "pitch": partner_pitch,
+                "rate": "+0%",
                 "speaker": partner_name or "partner",
             })
 
-        # 4. Catchball reference replies (uses the other speaker's voice — "you")
+        # 3. Catchball reference replies (other speaker's voice)
         reply_speakers = [s for s in speakers if s != partner_name]
         if reply_speakers:
             reply_voice, reply_pitch = casting[reply_speakers[0]]
@@ -211,7 +222,7 @@ def build_tasks(data: dict[str, Any]) -> list[dict[str, str]]:
             reply_pitch = "+0Hz"
 
         for idx, rep in enumerate(cb.get("referenceReplies", [])):
-            rep_jp = rep.get("jp", "")
+            rep_jp = (rep.get("jp") or "").strip()
             if rep_jp:
                 tasks.append({
                     "key": f"reply:{week_id}:d{day_num}:r{idx}",
@@ -220,14 +231,52 @@ def build_tasks(data: dict[str, Any]) -> list[dict[str, str]]:
                     "ttsText": clean_tts_text(rep_jp),
                     "voice": reply_voice,
                     "pitch": reply_pitch,
+                    "rate": "+0%",
                     "speaker": reply_speakers[0] if reply_speakers else "user",
                 })
 
+    # 4. Current week vocabulary & example sentences
+    tasks.extend(build_vocab_tasks(data))
     return tasks
 
 
+def load_historical_weeks(current_week_id: str) -> list[dict[str, Any]]:
+    """Read unique past weeks of data.json from git history for cross-week SRS audio."""
+    try:
+        out = subprocess.check_output(
+            ["git", "log", "--format=%H", "--", "data.json"],
+            cwd=REPO_ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        return []
+
+    seen_weeks: set[str] = {current_week_id}
+    historical: list[dict[str, Any]] = []
+    for sha in out.splitlines():
+        sha = sha.strip()
+        if not sha:
+            continue
+        try:
+            raw = subprocess.check_output(
+                ["git", "show", f"{sha}:data.json"],
+                cwd=REPO_ROOT,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            )
+            doc = json.loads(raw)
+        except Exception:
+            continue
+        wid = doc.get("weekId")
+        if wid and wid not in seen_weeks:
+            seen_weeks.add(wid)
+            historical.append(doc)
+    return historical
+
+
 def task_hash(task: dict[str, str]) -> str:
-    payload = f"{task['ttsText']}|{task['voice']}|{task['pitch']}"
+    payload = f"{task['ttsText']}|{task['voice']}|{task['pitch']}|{task.get('rate', '+0%')}"
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
@@ -249,6 +298,7 @@ async def synthesize_one(
                     text=task["ttsText"],
                     voice=task["voice"],
                     pitch=task["pitch"],
+                    rate=task.get("rate", "+0%"),
                 )
                 await communicate.save(str(tmp_path))
                 size = tmp_path.stat().st_size if tmp_path.exists() else 0
@@ -270,13 +320,23 @@ async def run_generation(force: bool = False, dry_run: bool = False, concurrency
 
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     week_id = data.get("weekId") or "current"
-    tasks = build_tasks(data)
 
-    # Load existing manifest to preserve previous weeks' SRS vocabulary audio
+    current_tasks = build_tasks(data)
+    historical_docs = load_historical_weeks(week_id)
+    historical_tasks: list[dict[str, str]] = []
+    for hdoc in historical_docs:
+        historical_tasks.extend(build_vocab_tasks(hdoc))
+
+    all_tasks = historical_tasks + current_tasks  # Current week overwrites byText if identical
+
     manifest: dict[str, Any] = {
-        "version": 1,
+        "version": 2,
         "engine": "edge-tts",
-        "voices": {"female": FEMALE_VOICE, "male": MALE_VOICE},
+        "voices": {
+            "female": FEMALE_VOICE,
+            "male": MALE_VOICE,
+            "vocab": f"{VOCAB_VOICE} ({VOCAB_PITCH}, {VOCAB_RATE})",
+        },
         "weeks": [],
         "updatedAt": "",
         "byKey": {},
@@ -295,18 +355,18 @@ async def run_generation(force: bool = False, dry_run: bool = False, concurrency
             pass
 
     if dry_run:
-        print(f"[DRY RUN] weekId={week_id}, total tasks={len(tasks)}")
+        print(f"[DRY RUN] current weekId={week_id} ({len(current_tasks)} clips)")
+        print(f"[DRY RUN] historical weeks={[d.get('weekId') for d in historical_docs]} ({len(historical_tasks)} SRS vocab clips)")
+        print(f"[DRY RUN] total tasks={len(all_tasks)}")
         for d in data.get("days", []):
             casting = assign_day_voices(d)
             print(f"  Day {d['day']} ({d['prefecture']}): {casting}")
-        print(f"Sample first 5 tasks:")
-        for t in tasks[:5]:
-            print(f"  {t['key']} -> {t['relPath']} [{t['voice']} {t['pitch']}] {t['ttsText'][:35]}")
+        print(f"Vocab/SRS voice: {VOCAB_VOICE} pitch={VOCAB_PITCH} rate={VOCAB_RATE}")
         return
 
     to_generate: list[tuple[dict[str, str], Path, str]] = []
     skipped = 0
-    for t in tasks:
+    for t in all_tasks:
         out_path = REPO_ROOT / t["relPath"]
         h = task_hash(t)
         if not force and out_path.exists() and out_path.stat().st_size >= 500 and manifest["hashes"].get(t["key"]) == h:
@@ -314,20 +374,23 @@ async def run_generation(force: bool = False, dry_run: bool = False, concurrency
         else:
             to_generate.append((t, out_path, h))
 
-    print(f"Week {week_id}: {len(tasks)} total clips ({len(to_generate)} to generate, {skipped} cached).")
+    print(
+        f"Total clips={len(all_tasks)} (current={len(current_tasks)}, historical SRS={len(historical_tasks)}) "
+        f"| to_generate={len(to_generate)}, cached={skipped}"
+    )
 
     sem = asyncio.Semaphore(concurrency)
     await asyncio.gather(*(synthesize_one(sem, t, p) for t, p, _ in to_generate))
 
-    # Update manifest mappings
     current_rel_paths = set()
-    for t in tasks:
+    for t in all_tasks:
         manifest["byKey"][t["key"]] = t["relPath"]
         manifest["byText"][t["text"]] = t["relPath"]
         manifest["hashes"][t["key"]] = task_hash(t)
-        current_rel_paths.add(t["relPath"])
+        if t["relPath"].startswith(f"audio/{week_id}/"):
+            current_rel_paths.add(t["relPath"])
 
-    # Remove stale files inside current week folder only
+    # Clean stale files only inside current week folder
     week_dir = AUDIO_DIR / week_id
     if week_dir.exists():
         for mp3 in week_dir.glob("*.mp3"):
@@ -335,18 +398,20 @@ async def run_generation(force: bool = False, dry_run: bool = False, concurrency
             if rel not in current_rel_paths:
                 mp3.unlink()
 
-    if week_id not in manifest["weeks"]:
-        manifest["weeks"].append(week_id)
+    for wid in [d.get("weekId") for d in historical_docs] + [week_id]:
+        if wid and wid not in manifest["weeks"]:
+            manifest["weeks"].append(wid)
+    manifest["weeks"] = sorted(set(manifest["weeks"]))
     manifest["updatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {MANIFEST_PATH} ({len(manifest['byKey'])} keys, {len(manifest['byText'])} unique texts).")
+    print(f"Wrote {MANIFEST_PATH} (weeks={manifest['weeks']}, keys={len(manifest['byKey'])}, texts={len(manifest['byText'])}).")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Neural TTS MP3 files for JP_daily.")
-    parser.add_argument("--force", action="store_true", help="Regenerate all clips for the current week.")
+    parser.add_argument("--force", action="store_true", help="Regenerate all clips.")
     parser.add_argument("--dry-run", action="store_true", help="Preview voice casting and task count without network calls.")
     parser.add_argument("--concurrency", type=int, default=4, help="Max concurrent TTS requests.")
     args = parser.parse_args()
