@@ -3581,6 +3581,7 @@ ${userText}
       }
 
       function closeSRSModal() {
+        stopActiveAudioOnly();
         document.getElementById('srs-modal-backdrop').classList.remove('open');
       }
 
@@ -3627,12 +3628,13 @@ ${userText}
           } else {
             const nextGoodDays = SRS_INTERVALS[Math.min(card.stage, SRS_INTERVALS.length - 1)];
             const nextHardDays = card.stage <= 1 ? 1 : SRS_INTERVALS[Math.min(card.stage - 1, SRS_INTERVALS.length - 1)];
+            const cardHasNeural = Boolean(resolveAudioUrl(card.word));
 
             tabContentHTML = `
               <div class="flashcard">
                 <div class="flashcard-meta">
                   <span class="stage-pill">${escapeHTML(STAGE_LABELS[Math.min(card.stage, STAGE_LABELS.length - 1)])}</span>
-                  <span>待複習剩餘 ${state.srsModal.queue.length} 詞 ｜ ${escapeHTML(card.prefecture || '')}</span>
+                  <span>待複習剩餘 ${state.srsModal.queue.length} 詞 ｜ ${escapeHTML(card.prefecture || '')}${cardHasNeural ? ' ｜ 🎙️ AI 清甜女聲' : ''}</span>
                 </div>
 
                 <div class="flashcard-word">${escapeHTML(card.word)}</div>
