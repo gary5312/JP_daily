@@ -1775,6 +1775,43 @@
       color: var(--forest-deep);
     }
 
+    .bank-cleanup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-md);
+      background: rgba(212, 163, 115, 0.14);
+      border: 1px dashed rgba(181, 117, 56, 0.4);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .bank-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-light);
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .bank-del-btn:hover {
+      background: var(--vermilion-soft);
+      border-color: rgba(188, 63, 47, 0.25);
+      color: var(--vermilion-deep);
+    }
+
     .sim-btn {
       padding: 5px 10px;
       border-radius: var(--radius-pill);
@@ -2530,8 +2567,8 @@
         return false;
       }
 
-      function autoEnrollDayVocab(dayObj) {
-        if (!dayObj || !Array.isArray(dayObj.vocab)) return;
+      function enrollDayVocab(dayObj) {
+        if (!dayObj || !Array.isArray(dayObj.vocab)) return 0;
         let added = 0;
         dayObj.vocab.forEach((v) => {
           if (mergeVocabIntoSRS(v, dayObj, { silent: true })) added++;
@@ -2540,6 +2577,47 @@
           saveJSON(STORAGE_KEYS.SRS, state.srs);
         }
         updateSRSBadge();
+        return added;
+      }
+
+      function removeWordFromSRS(word) {
+        if (!word || !state.srs.cards[word]) return false;
+        delete state.srs.cards[word];
+        saveJSON(STORAGE_KEYS.SRS, state.srs);
+        updateSRSBadge();
+        return true;
+      }
+
+      function removeUnreviewedDayVocab(dayObj) {
+        if (!dayObj || !Array.isArray(dayObj.vocab)) return 0;
+        let removed = 0;
+        dayObj.vocab.forEach((v) => {
+          const card = state.srs.cards[v.word];
+          if (card && (card.stage || 0) === 0 && (card.reviewCount || 0) === 0) {
+            delete state.srs.cards[v.word];
+            removed++;
+          }
+        });
+        if (removed > 0) {
+          saveJSON(STORAGE_KEYS.SRS, state.srs);
+          updateSRSBadge();
+        }
+        return removed;
+      }
+
+      function getUnstampedUnreviewedWords() {
+        if (!state.data || !Array.isArray(state.data.days)) return [];
+        const words = [];
+        state.data.days.forEach((d) => {
+          if (isDayStamped(d)) return;
+          (d.vocab || []).forEach((v) => {
+            const card = state.srs.cards[v.word];
+            if (card && (card.stage || 0) === 0 && (card.reviewCount || 0) === 0) {
+              words.push(v.word);
+            }
+          });
+        });
+        return words;
       }
 
       function getAllSRSCards() {
@@ -2917,7 +2995,7 @@
                 <span class="section-num">弐</span>
                 <div>
                   <h3 class="section-title">每日精選 5 詞</h3>
-                  <p class="section-sub">上班族零負擔份量・瀏覽本頁已自動收錄至跨週記憶曲線</p>
+                  <p class="section-sub">上班族零負擔份量・完成下方「済」押印打卡後自動匯入跨週記憶曲線</p>
                 </div>
               </div>
             </div>
@@ -2985,7 +3063,7 @@
           <!-- Section 4: Vermilion Hanko Check-in Stamp -->
           <section class="washi-card stamp-card" id="section-stamp">
             <p class="stamp-caption">本日の学習記録・${escapeHTML(dayObj.prefecture)}手帖打卡</p>
-            <p class="stamp-sub">${stampedInfo ? `已於 ${escapeHTML(stampedInfo.date)} 完成蓋章！點擊印章可取消` : '聽完對話、練完接球後，幫今天的自己蓋上朱紅「済」印章吧'}</p>
+            <p class="stamp-sub">${stampedInfo ? `已於 ${escapeHTML(stampedInfo.date)} 完成蓋章並匯入記憶曲線！點擊印章可取消` : '聽完對話、練完接球後，按下朱紅「済」印章打卡並將本日 5 詞匯入記憶曲線'}</p>
             <button type="button" class="hanko-btn ${stampedInfo ? 'stamped' : ''}" id="btn-hanko-stamp" aria-pressed="${Boolean(stampedInfo)}">
               ${
                 stampedInfo
@@ -3048,8 +3126,8 @@
         const note = document.getElementById('week-progress-note');
         if (sub) {
           sub.textContent = stampedInfo
-            ? `已於 ${stampedInfo.date} 完成蓋章！點擊印章可取消`
-            : '聽完對話、練完接球後，幫今天的自己蓋上朱紅「済」印章吧';
+            ? `已於 ${stampedInfo.date} 完成蓋章並匯入記憶曲線！點擊印章可取消`
+            : '聽完對話、練完接球後，按下朱紅「済」印章打卡並將本日 5 詞匯入記憶曲線';
         }
         if (btn) {
           btn.classList.toggle('stamped', Boolean(stampedInfo));
@@ -3214,16 +3292,22 @@
 
         document.getElementById('btn-submit-ai').addEventListener('click', () => handleCatchballSubmit(dayObj));
 
-        // Hanko Check-in Stamp
+        // Hanko Check-in Stamp (triggers SRS vocabulary enrollment for the day)
         document.getElementById('btn-hanko-stamp').addEventListener('click', () => {
           const key = getStampKey(dayObj);
           const btn = document.getElementById('btn-hanko-stamp');
           if (state.stamps[key]) {
             delete state.stamps[key];
             saveJSON(STORAGE_KEYS.STAMPS, state.stamps);
+            const removed = removeUnreviewedDayVocab(dayObj);
+            refreshCurrentVocabEnrollButtons();
             renderStampSectionOnly();
             renderDayCapsules();
-            showToast(`已取消 Day ${dayObj.day} 打卡印章`);
+            showToast(
+              removed > 0
+                ? `已取消 Day ${dayObj.day} 打卡印章，並移出 ${removed} 個尚未複習的詞彙`
+                : `已取消 Day ${dayObj.day} 打卡印章（已複習詞彙仍為你保留）`
+            );
           } else {
             state.stamps[key] = {
               date: formatDateDot(),
@@ -3231,12 +3315,18 @@
               timestamp: new Date().toISOString()
             };
             saveJSON(STORAGE_KEYS.STAMPS, state.stamps);
+            const added = enrollDayVocab(dayObj);
+            refreshCurrentVocabEnrollButtons();
             renderStampSectionOnly();
             btn.classList.remove('just-stamped');
             void btn.offsetWidth;
             btn.classList.add('just-stamped');
             renderDayCapsules();
-            showToast(`🎉 Day ${dayObj.day} ${dayObj.prefecture} 打卡「済」蓋章完成！`);
+            showToast(
+              added > 0
+                ? `🎉 Day ${dayObj.day} ${dayObj.prefecture} 打卡「済」完成！已將本日 ${added} 個詞彙匯入記憶曲線`
+                : `🎉 Day ${dayObj.day} ${dayObj.prefecture} 打卡「済」蓋章完成！`
+            );
           }
         });
       }
@@ -3617,7 +3707,7 @@ ${userText}
               .sort((a, b) => a.nextReviewEpochDay - b.nextReviewEpochDay)[0];
             const nextHint = upcoming
               ? `下一批到期詞彙將在 ${upcoming.nextReviewEpochDay - today} 天後出現（也可點下方「+1天模擬測試」搶先驗收！）`
-              : '切換瀏覽各天的都道府縣頁面，系統會自動收錄每日 5 詞。';
+              : '讀完當日對話並按下頁面最下方的朱紅「済」印章打卡，就會自動將本日 5 詞匯入記憶曲線！';
             tabContentHTML = `
               <div class="flashcard" style="text-align:center;padding:30px 20px;">
                 <div style="font-size:2.2rem;">🍵</div>
@@ -3692,8 +3782,16 @@ ${userText}
         } else {
           // All collected words bank (persists across weeks)
           const sorted = [...allCards].sort((a, b) => a.nextReviewEpochDay - b.nextReviewEpochDay);
+          const unstampedPreviewWords = getUnstampedUnreviewedWords();
+          const cleanupBarHTML = unstampedPreviewWords.length
+            ? `<div class="bank-cleanup-bar">
+                 <span>偵測到 ${unstampedPreviewWords.length} 個尚未打卡且未複習的預覽詞彙</span>
+                 <button type="button" class="action-btn" id="btn-clean-unstamped-words">🧹 一鍵移出未打卡詞彙</button>
+               </div>`
+            : '';
           tabContentHTML = sorted.length
-            ? `<div class="wordbank-list">
+            ? `${cleanupBarHTML}
+              <div class="wordbank-list">
                 ${sorted
                   .map((c) => {
                     const diff = (c.nextReviewEpochDay ?? today) - today;
@@ -3706,12 +3804,13 @@ ${userText}
                           <div class="wordbank-sub">${escapeHTML(c.meaning)} ｜ ${escapeHTML(c.prefecture || '')} ・ ${escapeHTML(STAGE_LABELS[Math.min(c.stage, STAGE_LABELS.length - 1)])}</div>
                         </div>
                         <span class="due-tag ${isDue ? 'now' : 'later'}">${isDue ? '今日到期' : diff + '天後'}</span>
+                        <button type="button" class="bank-del-btn" data-bank-remove="${escapeHTML(c.word)}" title="從記憶曲線移除" aria-label="從記憶曲線移除 ${escapeHTML(c.word)}">✕</button>
                       </div>
                     `;
                   })
                   .join('')}
               </div>`
-            : `<p style="text-align:center;color:var(--ink-muted);padding:24px;">尚未收錄任何詞彙。</p>`;
+            : `<p style="text-align:center;color:var(--ink-muted);padding:24px;">尚未收錄任何詞彙。完成當日頁面最下方的朱紅「済」印章打卡即可自動匯入！</p>`;
         }
 
         body.innerHTML = `
@@ -3771,6 +3870,40 @@ ${userText}
         body.querySelectorAll('[data-bank-speak]').forEach((btn) => {
           btn.addEventListener('click', () => speakJa(btn.dataset.bankSpeak));
         });
+
+        body.querySelectorAll('[data-bank-remove]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const word = btn.dataset.bankRemove;
+            if (removeWordFromSRS(word)) {
+              rebuildReviewQueue();
+              refreshCurrentVocabEnrollButtons();
+              renderSRSModalBody();
+              showToast(`已從記憶曲線移出「${word}」`);
+            }
+          });
+        });
+
+        const cleanBtn = document.getElementById('btn-clean-unstamped-words');
+        if (cleanBtn) {
+          cleanBtn.addEventListener('click', () => {
+            const targets = getUnstampedUnreviewedWords();
+            let count = 0;
+            targets.forEach((w) => {
+              if (state.srs.cards[w]) {
+                delete state.srs.cards[w];
+                count++;
+              }
+            });
+            if (count > 0) {
+              saveJSON(STORAGE_KEYS.SRS, state.srs);
+              updateSRSBadge();
+              rebuildReviewQueue();
+              refreshCurrentVocabEnrollButtons();
+              renderSRSModalBody();
+              showToast(`已清理 ${count} 個尚未打卡頁面的預覽詞彙`);
+            }
+          });
+        }
       }
 
       // ============================================================
@@ -3808,8 +3941,8 @@ ${userText}
         const dayObj = getCurrentDayObj();
         if (!dayObj) return;
 
-        // Auto-enroll this day's 5 words into cross-week SRS without overwriting old words
-        autoEnrollDayVocab(dayObj);
+        // Do not auto-enroll on browse; words are enrolled on Hanko check-in stamp (or manual click)
+        updateSRSBadge();
         updateScenery(dayObj);
         renderDayCapsules();
         renderDailyPage();
