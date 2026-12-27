@@ -1,9 +1,9 @@
 {
   "project": "旅する日本語・47都道府県口語手帖",
   "totalPrefectures": 47,
-  "visitedCount": 14,
-  "remainingCount": 33,
-  "lastUpdated": "2026-12-20",
+  "visitedCount": 21,
+  "remainingCount": 26,
+  "lastUpdated": "2026-12-27",
   "visited": [
     {
       "code": "04",
@@ -129,6 +129,69 @@
       "region": "九州",
       "spot": "由布院・金鱗湖冬晨朝霧",
       "weekId": "2026-W52",
+      "day": 7
+    },
+    {
+      "code": "14",
+      "prefecture": "神奈川",
+      "prefectureJp": "神奈川県",
+      "region": "關東",
+      "spot": "橫濱紅磚倉庫・冬夜聖誕市集與點燈",
+      "weekId": "2026-W53",
+      "day": 1
+    },
+    {
+      "code": "02",
+      "prefecture": "青森",
+      "prefectureJp": "青森県",
+      "region": "東北",
+      "spot": "弘前城・冬日櫻花點燈",
+      "weekId": "2026-W53",
+      "day": 2
+    },
+    {
+      "code": "10",
+      "prefecture": "群馬",
+      "prefectureJp": "群馬県",
+      "region": "關東",
+      "spot": "草津溫泉・湯畑冬夜蒸氣與點燈",
+      "weekId": "2026-W53",
+      "day": 3
+    },
+    {
+      "code": "16",
+      "prefecture": "富山",
+      "prefectureJp": "富山県",
+      "region": "中部",
+      "spot": "雨晴海岸・冬晴雪冠立山連峰",
+      "weekId": "2026-W53",
+      "day": 4
+    },
+    {
+      "code": "27",
+      "prefecture": "大阪",
+      "prefectureJp": "大阪府",
+      "region": "近畿",
+      "spot": "大阪御堂筋・歲末金色光之大道",
+      "weekId": "2026-W53",
+      "day": 5
+    },
+    {
+      "code": "32",
+      "prefecture": "島根",
+      "prefectureJp": "島根県",
+      "region": "中國",
+      "spot": "出雲大社・歲末神樂殿大注連繩",
+      "weekId": "2026-W53",
+      "day": 6
+    },
+    {
+      "code": "40",
+      "prefecture": "福岡",
+      "prefectureJp": "福岡県",
+      "region": "九州",
+      "spot": "博多駅前・光之街冬夜點燈",
+      "weekId": "2026-W53",
       "day": 7
     }
   ]
